@@ -167,7 +167,26 @@
     return String(s || 'Datei').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\s+/g, '_').slice(0, 80);
   }
 
+  /* Farben: #rrggbb mischen, Helligkeit und Kontrast (WCAG) */
+  const hexRgb = (h) => { const v = parseInt(String(h).replace('#', ''), 16) || 0; return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const rgbHex = (r, g, b) => '#' + [r, g, b].map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+  /** Mischt Farbe a mit b; amount 0 = a, 1 = b. */
+  function mixHex(a, b, amount) {
+    const x = hexRgb(a);
+    const y = hexRgb(b);
+    return rgbHex(x[0] + (y[0] - x[0]) * amount, x[1] + (y[1] - x[1]) * amount, x[2] + (y[2] - x[2]) * amount);
+  }
+  function luminance(h) {
+    return hexRgb(h).map((c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; })
+      .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  }
+  function contrastRatio(a, b) {
+    const [l1, l2] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+
   RA.util = {
+    mixHex, luminance, contrastRatio,
     esc, html, raw, SafeHtml, pad, todayISO, isISODate, addDays, daysBetween, fmtDate, fmtDateTime, isoTo102,
     uid, randomHex, canonicalJSON, utf8, sha256Hex, sha256Sync, bytesToBase64, base64ToBytes, safeFileName,
   };

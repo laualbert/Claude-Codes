@@ -113,8 +113,9 @@
 
     const pdf = await PDFDocument.create({ updateMetadata: false });
     pdf.registerFontkit(fontkit);
-    const F = await pdf.embedFont(U.base64ToBytes(RA.assets.fontRegular), { subset: true });
-    const FB = await pdf.embedFont(U.base64ToBytes(RA.assets.fontSemiBold), { subset: true });
+    const serif = opts.font === 'serif' && RA.assets.fontSerifRegular;
+    const F = await pdf.embedFont(U.base64ToBytes(serif ? RA.assets.fontSerifRegular : RA.assets.fontRegular), { subset: true });
+    const FB = await pdf.embedFont(U.base64ToBytes(serif ? RA.assets.fontSerifBold : RA.assets.fontSemiBold), { subset: true });
     const charset = new Set(F.getCharacterSet());
 
     // Zeichen ohne Glyphe (PDF/A verbietet .notdef) durch "?" ersetzen
@@ -219,21 +220,37 @@
 
     // ---------- Seite 1: Briefkopf ----------
     let page = addPage();
+    // Briefkopf nach Corporate Design: Logo rechts, links oder mittig; Firmenname ein-/ausblendbar
+    const logoPos = ['left', 'center'].includes(opts.logoPos) ? opts.logoPos : 'right';
+    const showName = opts.showName !== false;
     let logoBottom = top(12);
+    let logo = null;
     if (opts.logo && /^data:image\/(jpeg|png);base64,/.test(opts.logo)) {
       try {
         const bytes = U.base64ToBytes(opts.logo.split(',')[1]);
         const img = opts.logo.startsWith('data:image/png') ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
-        const scale = Math.min((55 * MM) / img.width, (22 * MM) / img.height);
-        const w = img.width * scale;
-        const h = img.height * scale;
-        page.drawImage(img, { x: RIGHT - w, y: top(12) - h, width: w, height: h });
-        logoBottom = top(12) - h;
+        const maxH = ({ S: 14, M: 22, L: 30 }[opts.logoSize] || 22) * MM;
+        const scale = Math.min((logoPos === 'center' ? 90 : 60) * MM / img.width, Math.min(maxH, (logoPos === 'center' && showName ? 18 : 30) * MM) / img.height);
+        logo = { img, w: img.width * scale, h: img.height * scale };
       } catch (e) { /* Logo optional */ }
     }
-    draw(page, c.name, ML, top(18), { font: FB, size: 15, color: ACCENT });
-    const subline = [c.street, [c.zip, c.city].filter(Boolean).join(' '), c.phone ? 'Tel. ' + c.phone : '', c.email].filter(Boolean).join('  ·  ');
-    draw(page, subline, ML, top(23.5), { size: 8, color: MUTED });
+    // Inhabername im Briefkopf (bei Kleingewerbe mit Geschäftsbezeichnung Pflichtangabe „vollständiger Name“)
+    const subline = [c.owner && c.owner !== c.name ? 'Inh. ' + c.owner : '', c.street, [c.zip, c.city].filter(Boolean).join(' '), c.phone ? 'Tel. ' + c.phone : '', c.email].filter(Boolean).join('  ·  ');
+    if (logo) {
+      const lx = logoPos === 'left' ? ML : logoPos === 'center' ? (W - logo.w) / 2 : RIGHT - logo.w;
+      page.drawImage(logo.img, { x: lx, y: top(10) - logo.h, width: logo.w, height: logo.h });
+      logoBottom = top(10) - logo.h;
+    }
+    if (logoPos === 'center') {
+      const base = logo ? logoBottom - 6 : top(18);
+      if (showName) draw(page, c.name, W / 2, base - 9, { font: FB, size: 15, color: ACCENT, align: 'center' });
+      draw(page, subline, W / 2, base - (showName ? 22 : 8), { size: 8, color: MUTED, align: 'center' });
+    } else {
+      const nx = logoPos === 'left' ? RIGHT : ML;
+      const align = logoPos === 'left' ? 'right' : 'left';
+      if (showName) draw(page, c.name, nx, top(18), { font: FB, size: 15, color: ACCENT, align });
+      draw(page, subline, nx, top(showName ? 23.5 : 18), { size: 8, color: MUTED, align });
+    }
 
     // Rücksendeangabe + Empfänger (Anschriftfeld ab 45 mm)
     const sender = [c.name, c.street, [c.zip, c.city].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
@@ -301,7 +318,7 @@
       if (showRate) draw(page, 'USt.', colRateR, hy, Object.assign({ align: 'right' }, o));
       draw(page, 'Gesamt', colTotalR, hy, Object.assign({ align: 'right' }, o));
       y -= 14;
-      page.drawLine({ start: { x: ML, y }, end: { x: RIGHT, y }, thickness: 0.8, color: INK });
+      page.drawLine({ start: { x: ML, y }, end: { x: RIGHT, y }, thickness: 0.9, color: ACCENT });
       y -= 2;
     }
 

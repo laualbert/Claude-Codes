@@ -6,9 +6,9 @@
   --ink: #17212b;
   --muted: #5d6b78;
   --line: #d8dee4;
-  --accent: #1f4e79;
-  --accent-ink: #ffffff;
-  --accent-soft: #e4edf6;
+  --accent: var(--brand, #1f4e79);
+  --accent-ink: var(--brand-ink, #ffffff);
+  --accent-soft: var(--brand-soft, #e4edf6);
   --ok: #1d7a4f;
   --ok-soft: #e3f4ea;
   --warn: #9a5b00;
@@ -25,7 +25,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1418; --surface: #182027; --surface-2: #1d262e; --ink: #e8edf1; --muted: #9aa8b4; --line: #2c3842;
-    --accent: #5b9bd5; --accent-ink: #0b1620; --accent-soft: #1d3246; --ok: #57c48b; --ok-soft: #173326; --warn: #f0b552;
+    --accent: var(--brand-d, #5b9bd5); --accent-ink: #0b1620; --accent-soft: var(--brand-d-soft, #1d3246); --ok: #57c48b; --ok-soft: #173326; --warn: #f0b552;
     --warn-soft: #3a2c12; --err: #f28b82; --err-soft: #3d1a18; --info-soft: #1a2b3c; color-scheme: dark;
   }
 }
@@ -251,7 +251,14 @@ pre.xml { max-height: 360px; overflow: auto; background: var(--surface-2); paddi
 }
 .paper.is-draft .p-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 120px; font-weight: 800; color: rgba(200, 40, 40, .09); transform: rotate(-32deg); pointer-events: none; }
 .p-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; min-height: 70px; }
-.p-name { font-size: 19px; font-weight: 700; color: #1f4e79; }
+.paper { --p-accent: #1f4e79; --p-accent-soft: #e8eef5; }
+.p-name { font-size: 19px; font-weight: 700; color: var(--p-accent); }
+.paper.font-serif { font-family: Caladea, Cambria, Georgia, "Times New Roman", serif; }
+.paper.logo-left .p-head { flex-direction: row-reverse; }
+.paper.logo-left .p-brand { text-align: right; }
+.paper.logo-center .p-head { flex-direction: column-reverse; align-items: center; text-align: center; gap: 8px; }
+.paper.logo-size-S .p-logo { max-height: 53px; }
+.paper.logo-size-L .p-logo { max-height: 113px; max-width: 260px; }
 .p-sub { font-size: 10.5px; color: #5f6b76; margin-top: 4px; }
 .p-logo { max-width: 200px; max-height: 80px; object-fit: contain; }
 .p-top { display: flex; justify-content: space-between; gap: 24px; margin-top: 46px; }
@@ -261,7 +268,7 @@ pre.xml { max-height: 360px; overflow: auto; background: var(--surface-2); paddi
 .p-info dt { color: #5f6b76; } .p-info dd { margin: 0; text-align: right; }
 .p-subject { font-size: 18px; margin: 46px 0 14px; color: #1b2128; }
 .p-items { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 8px; }
-.p-items th { font-size: 10px; color: #5f6b76; text-align: left; border-bottom: 1.5px solid #1b2128; padding: 4px 4px 6px; }
+.p-items th { font-size: 10px; color: #5f6b76; text-align: left; border-bottom: 1.5px solid var(--p-accent); padding: 4px 4px 6px; }
 .p-items td { padding: 7px 4px; border-bottom: 1px solid #dfe4e9; vertical-align: top; }
 .p-items .r { text-align: right; white-space: nowrap; }
 .p-items .muted { color: #5f6b76; }
@@ -269,7 +276,7 @@ pre.xml { max-height: 360px; overflow: auto; background: var(--surface-2); paddi
 .p-totals { margin: 10px 0 14px auto; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 300px; }
 .p-totals td { padding: 3px 4px; text-align: right; color: #5f6b76; }
 .p-totals td:last-child { color: #1b2128; padding-left: 26px; }
-.p-totals .p-grand td { background: #e8eef5; color: #1b2128; font-weight: 700; font-size: 13.5px; padding: 6px 6px; }
+.p-totals .p-grand td { background: var(--p-accent-soft); color: #1b2128; font-weight: 700; font-size: 13.5px; padding: 6px 6px; }
 .p-note { font-weight: 600; }
 .p-pay { display: flex; gap: 20px; justify-content: space-between; align-items: flex-start; }
 .p-qr { margin: 0; text-align: center; flex: none; }
@@ -335,3 +342,13 @@ pre.xml { max-height: 360px; overflow: auto; background: var(--surface-2); paddi
 .prod-state.done { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .prod-actions { margin-bottom: 0; }
 button.list-row { width: 100%; }
+
+/* ---------- Corporate Design & Mehrwertsteuer-Auswahl ---------- */
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.swatch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.design-preview { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--surface-2); margin-bottom: 10px; }
+.choice { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.choice-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.choice-opt input { margin-top: 2px; }
+.choice-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }

@@ -13,6 +13,8 @@ Alle Daten bleiben auf dem Gerät – kein Server, kein Konto, keine Tracker.
 - **Artikel- und Leistungsstamm** (Material, Dienstleistung, Ware) mit Artikelnummer (`A-0001`), Preis, Einheit und Steuersatz – z. B. „Gravur auf bereitgestelltem Material“. Einfügen per „Aus Artikelstamm“, Positionen lassen sich mit ☆ in den Stamm übernehmen. Die Artikelnummer landet auch in der E-Rechnung.
 - **Produktion:** Übersicht aller offenen Aufträge nach Fertigstellungstermin (überfällig, heute, nächste 7 Tage, später) mit Kunde, Positionen, interner Notiz und Status je Position (offen → in Arbeit → fertig), „Geliefert/abgeholt“ und direktem Weg zur Rechnung.
 - **Etiketten** für die Fertigung je Position oder je Stück: A4-Bögen (70 × 37 mm, 105 × 42,3 mm, 63,5 × 38,1 mm, mit Startposition für angebrochene Bögen) oder Etikettendrucker (62 × 29 mm, 102 × 51 mm), optional mit QR-Code.
+- **Kleingewerbe ohne Mehrwertsteuer** ist voreingestellt (Kleinunternehmerregelung § 19 UStG, mit Pflichthinweis auf jeder Rechnung und Überwachung der Umsatzgrenzen). Umschalten auf „mit Mehrwertsteuer“ jederzeit in den Einstellungen.
+- **Corporate Design:** Hauptfarbe (mit Farbvorschlägen), Schrift (Modern/Klassisch), Logo mit Position (links, rechts, mittig) und Größe, Firmenname ein/aus, Farbe auch für die App-Oberfläche – mit Live-Vorschau und Muster-PDF. Änderungen gelten für alle neuen Belege; bereits erstellte bleiben unverändert.
 - **Rechnungen mit allen Pflichtangaben** nach § 14 Abs. 4 UStG – die App prüft vor dem Festschreiben jede Angabe und erklärt, was fehlt.
 - **E-Rechnung inklusive:** Jedes PDF ist eine hybride E-Rechnung **ZUGFeRD / Factur-X (Profil EN 16931)** im Format **PDF/A-3b** mit eingebetteter XML. Zusätzlich gibt es **XRechnung 3.0** (für Behörden mit Leitweg-ID).
 - **Steuerfälle:** Regelbesteuerung (19 %, 7 %, 0 %), **Kleinunternehmer (§ 19 UStG)**, Reverse Charge (§ 13b UStG, EU-Dienstleistungen), innergemeinschaftliche Lieferung, Ausfuhr, nicht steuerbare Drittlandsleistungen, steuerfreie Leistungen nach § 4 UStG – jeweils mit dem gesetzlich vorgeschriebenen Hinweistext.
@@ -50,7 +52,7 @@ braucht keine Freigabe durch Gatekeeper und aktualisiert sich selbst.
 
 ## Erste Schritte
 
-1. **Einstellungen:** Firmenname, Anschrift, Steuernummer bzw. USt-IdNr., Bankverbindung eintragen. Kleinunternehmer setzen das Häkchen „§ 19 UStG“.
+1. **Einstellungen:** Name bzw. Geschäftsbezeichnung und Inhaber/in, Anschrift, Steuernummer, Bankverbindung eintragen; „Ohne Mehrwertsteuer“ oder „Mit Mehrwertsteuer“ wählen; unter **Corporate Design** Logo, Farbe und Schrift festlegen.
 2. **Stammdaten:** Kunden (bei EU-Unternehmen mit USt-IdNr., bei Behörden mit Leitweg-ID) sowie Artikel & Leistungen anlegen.
 3. **Angebot** erstellen → **Per E-Mail senden**.
 4. Angenommen? **In Auftrag umwandeln** und den Fertigstellungstermin setzen. Der Auftrag erscheint unter **Produktion** – Positionen abhaken, **Etiketten** drucken.

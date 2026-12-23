@@ -60,8 +60,13 @@
   function fitPapers(root = document) {
     for (const wrap of root.querySelectorAll('.paper-wrap')) {
       const paper = wrap.querySelector('.paper');
-      if (paper) paper.style.zoom = String(Math.min(1, wrap.clientWidth / 794));
+      if (!paper) continue;
+      paper.style.zoom = String(Math.min(1, wrap.clientWidth / 794));
+      const accent = /^#[0-9a-f]{6}$/i.test(paper.dataset.accent || '') ? paper.dataset.accent : '#1f4e79';
+      paper.style.setProperty('--p-accent', accent);
+      paper.style.setProperty('--p-accent-soft', U.mixHex(accent, '#ffffff', 0.88));
     }
+    for (const sw of root.querySelectorAll('[data-swatch]')) sw.style.background = sw.dataset.swatch;
   }
 
   const openOrders = () => K.docsOfType('order').filter((o) => o.status !== 'draft' && o.status !== 'cancelled' && !o.deliveredAt && !o.invoicedAt);
@@ -113,7 +118,7 @@
       })}</div>` : html`<p class="muted">Keine offenen Aufträge.</p>`}
     </section>
     ${ku ? html`<section class="card">
-      <h2>Kleinunternehmer-Grenzen (§ 19 UStG)</h2>
+      <h2>Grenzen für „ohne Mehrwertsteuer“ (§ 19 UStG)</h2>
       <div class="meter-row"><span>Umsatz ${year}</span><meter min="0" max="10000000" low="8000000" high="9500000" optimum="0" value="${String(st.revenueYear < 0n ? 0n : st.revenueYear)}"></meter><span>${M.fmtMoney(st.revenueYear)} von 100.000 €</span></div>
       <div class="meter-row"><span>Vorjahr ${Number(year) - 1}</span><meter min="0" max="2500000" low="2000000" high="2400000" optimum="0" value="${String(prev < 0n ? 0n : prev)}"></meter><span>${M.fmtMoney(prev)} von 25.000 €</span></div>
       ${st.revenueYear > L.KU_LIMIT_CURR ? html`<p class="notice error">Die Grenze von 100.000 € ist überschritten. Ab dem Umsatz, mit dem die Grenze überschritten wurde, gilt die Regelbesteuerung (Umsatzsteuer ausweisen). Bitte steuerlich beraten lassen.</p>` : ''}
@@ -542,7 +547,7 @@
     const v = await UI.modal({
       title: draft ? 'Vorschau (Entwurf)' : typeLabel(d),
       wide: true,
-      body: html`<div class="paper-wrap">${RA.preview.render(K.docFor(d), { draft, logo: lay.logo, giroCode: lay.giroCode, einvoice: !draft && K.typeOf(d) === 'invoice' })}</div>`,
+      body: html`<div class="paper-wrap">${RA.preview.render(K.docFor(d), Object.assign({}, lay, { draft, einvoice: !draft && K.typeOf(d) === 'invoice' }))}</div>`,
       actions: [{ label: 'Als PDF ansehen', value: 'pdf' }, { label: 'Schließen', value: null, kind: 'primary' }],
       onOpen: (w) => fitPapers(w),
     });
@@ -828,7 +833,7 @@
       ${field('Interne Notiz (wird nicht gedruckt)', html`<textarea id="internal-note" rows="2" maxlength="1000">${d.internalNote || ''}</textarea>`)}
       <button type="button" class="btn small" data-action="note-save">Notiz speichern</button>
     </section>` : ''}
-    <section class="card"><div class="paper-wrap">${RA.preview.render(K.docFor(d), { draft: false, logo: lay.logo, giroCode: lay.giroCode, einvoice: type === 'invoice' })}</div></section>
+    <section class="card"><div class="paper-wrap">${RA.preview.render(K.docFor(d), Object.assign({}, lay, { draft: false, einvoice: type === 'invoice' }))}</div></section>
     <section class="card">
       <h2>Nachweis${type === 'invoice' ? ' (GoBD)' : ''}</h2>
       <p class="small">Erstellt am ${U.fmtDateTime(d.finalizedAt)}. Prüfsumme (SHA-256):<br><code class="hash">${d.hash}</code></p>
@@ -1131,6 +1136,7 @@
   /* ------------------------------------------------------------------ Einstellungen */
   function viewSettings() {
     const s = state.settings;
+    const dz = s.design;
     const c = s.company;
     const lf = L.LEGAL_FORMS[c.legalForm] || L.LEGAL_FORMS.einzel;
     const ibanValid = !c.iban || L.isValidIban(c.iban);
@@ -1153,17 +1159,38 @@
         </div>
         ${lf.person ? html`<p class="hint">Kleingewerbe bzw. Einzelunternehmen ohne Handelsregister: Auf Rechnungen muss Ihr <b>vollständiger Vor- und Nachname</b> stehen (§ 14 Abs. 4 Nr. 1 UStG). Eine Geschäftsbezeichnung ist erlaubt, z. B. Name „Laserwerk“ und Inhaber/in „Max Mustermann“ – dann druckt die App beides. Zusätze wie „e. K.“ oder „GmbH“ sind ohne Handelsregistereintrag nicht erlaubt.</p>` : ''}
         ${L.legalFormIssue(c) ? html`<p class="notice warn small">${L.legalFormIssue(c)}</p>` : ''}
+      </section>
+      <section class="card" id="design-card">
+        <h2>Corporate Design</h2>
+        <p class="muted small">So sehen Ihre Angebote, Aufträge und Rechnungen aus. Sie können alles jederzeit ändern – es gilt für alle neuen Belege. Bereits erstellte Belege behalten ihr damaliges Aussehen (Unveränderbarkeit).</p>
         <div class="logo-row">
           ${c.logo ? html`<img class="logo-preview" src="${c.logo}" alt="Logo-Vorschau">` : html`<span class="muted small">Kein Logo</span>`}
           <button type="button" class="btn small" data-action="logo-pick">Logo wählen …</button>
           ${c.logo ? html`<button type="button" class="btn small ghost" data-action="logo-remove">Entfernen</button>` : ''}
         </div>
+        <div class="grid">
+          ${field('Hauptfarbe', input('name="design.accent" type="color" data-design', dz.accent))}
+          ${field('Schrift', html`<select name="design.font" data-design>${opt('sans', 'Modern (Inter)', dz.font)}${opt('serif', 'Klassisch (Caladea, mit Serifen)', dz.font)}</select>`)}
+          ${field('Logo-Position', html`<select name="design.logoPos" data-design>${opt('right', 'rechts', dz.logoPos)}${opt('left', 'links', dz.logoPos)}${opt('center', 'mittig', dz.logoPos)}</select>`)}
+          ${field('Logo-Größe', html`<select name="design.logoSize" data-design>${opt('S', 'klein', dz.logoSize)}${opt('M', 'mittel', dz.logoSize)}${opt('L', 'groß', dz.logoSize)}</select>`)}
+        </div>
+        <div class="swatches" aria-label="Farbvorschläge">${SWATCHES.map(([hex, label]) => html`<button type="button" class="swatch" data-action="design-swatch" data-swatch="${hex}" title="${label}" aria-label="Farbe ${label}"></button>`)}</div>
+        <label class="check"><input type="checkbox" name="design.showName" data-design${dz.showName ? raw(' checked') : ''}> Firmennamen im Briefkopf anzeigen (abschalten, wenn er schon im Logo steht)</label>
+        <label class="check"><input type="checkbox" name="design.appColor" data-design${dz.appColor ? raw(' checked') : ''}> Farbe auch für die App-Oberfläche verwenden</label>
+        <div id="design-warn">${designWarning(dz.accent)}</div>
+        <h3>Vorschau</h3>
+        <div class="paper-wrap design-preview" id="design-preview">${designPreview(s)}</div>
+        <button type="button" class="btn small" data-action="design-pdf">Muster-PDF ansehen</button>
       </section>
       <section class="card">
-        <h2>Steuer</h2>
-        <label class="check big"><input type="checkbox" name="tax.kleinunternehmer"${s.tax.kleinunternehmer ? raw(' checked') : ''}> Ich bin Kleinunternehmer (§ 19 UStG) und weise keine Umsatzsteuer aus</label>
-        <p class="muted small">Seit 2025: Vorjahresumsatz höchstens 25.000 € und im laufenden Jahr höchstens 100.000 €. Kleinunternehmer müssen keine E-Rechnungen ausstellen, aber empfangen können.</p>
-        <p class="hint"><b>Kleingewerbe ≠ Kleinunternehmer:</b> „Kleingewerbe“ ist Ihre Rechtsform (Gewerbe ohne Handelsregister). Die „Kleinunternehmerregelung“ betrifft nur die Umsatzsteuer und ist davon unabhängig. Setzen Sie das Häkchen nur, wenn Sie beim Finanzamt die Kleinunternehmerregelung gewählt haben (Fragebogen zur steuerlichen Erfassung) – sonst weist die App normal 19 %/7 % Umsatzsteuer aus.</p>
+        <h2>Mehrwertsteuer</h2>
+        <div class="choice" role="radiogroup" aria-label="Mehrwertsteuer auf Rechnungen">
+          <label class="choice-opt"><input type="radio" name="tax.vatMode" value="none"${s.tax.kleinunternehmer ? raw(' checked') : ''}>
+            <span><b>Ohne Mehrwertsteuer</b> – Kleinunternehmerregelung (§ 19 UStG), typisch für ein Kleingewerbe. Auf jeder Rechnung steht: „${L.KU_TEXT}“</span></label>
+          <label class="choice-opt"><input type="radio" name="tax.vatMode" value="standard"${s.tax.kleinunternehmer ? '' : raw(' checked')}>
+            <span><b>Mit Mehrwertsteuer</b> (19 % bzw. 7 %) – Regelbesteuerung</span></label>
+        </div>
+        <p class="hint">Ohne Mehrwertsteuer dürfen Sie abrechnen, wenn Sie beim Finanzamt die <b>Kleinunternehmerregelung</b> gewählt haben (Fragebogen zur steuerlichen Erfassung) und Ihr Umsatz im Vorjahr höchstens 25.000 € und im laufenden Jahr höchstens 100.000 € beträgt. Das ist bei Kleingewerben üblich – das Kleingewerbe allein befreit aber nicht von der Mehrwertsteuer. Die App überwacht die Grenzen auf der Übersicht. E-Rechnungen müssen Sie dann nicht ausstellen, aber empfangen können.</p>
         <div class="grid">
           ${field('Steuernummer (vom Finanzamt)', input('name="company.taxNumber" maxlength="20" placeholder="z. B. 12/345/67890"', c.taxNumber))}
           ${field('USt-IdNr.', input('name="company.vatId" maxlength="20" placeholder="DE123456789"', c.vatId))}
@@ -1210,7 +1237,6 @@
           ${field('Steuersatz', html`<select name="invoice.defaultRate">${L.STANDARD_RATES.map((r) => opt(r, r + ' %', s.invoice.defaultRate))}</select>`)}
           ${field('Angebote gültig für (Tage)', input('name="offer.validDays" inputmode="numeric" maxlength="3"', s.offer.validDays))}
           ${field('Fertigstellung nach Auftrag (Tage)', input('name="order.leadDays" inputmode="numeric" maxlength="3"', s.order.leadDays))}
-          ${field('Akzentfarbe', input('name="invoice.accent" type="color"', s.invoice.accent))}
         </div>
         <details><summary>Texte für Rechnungen, Angebote und Auftragsbestätigungen</summary>
           ${field('Rechnung – Einleitung', ta('invoice.introText', s.invoice.introText))}
@@ -1244,7 +1270,9 @@
       if (name === 'nextNumber') continue;
       const [group, key] = name.split('.');
       if (!s[group]) continue;
+      if (el.type === 'radio' && !el.checked) continue;
       let v = el.type === 'checkbox' ? el.checked : String(el.value).trim();
+      if (name === 'tax.vatMode') { s.tax.kleinunternehmer = v === 'none'; continue; }
       if (name === 'company.iban') v = L.normalizeIban(v);
       if (name === 'company.bic') v = String(v).replace(/\s/g, '').toUpperCase();
       if (name === 'company.vatId') v = L.normalizeVatId(v);
@@ -1257,7 +1285,58 @@
       s[group][key] = v;
     }
     s.company.logo = state.settings.company.logo;
+    s.design = K.sanitizeDesign(s.design);
     return s;
+  }
+
+  /* ------------------------------------------------------------------ Corporate Design */
+  const SWATCHES = [['#1f4e79', 'Blau'], ['#0f766e', 'Petrol'], ['#2f6b2f', 'Grün'], ['#8a1c2b', 'Bordeaux'], ['#b45309', 'Kupfer'], ['#6b21a8', 'Violett'], ['#334155', 'Anthrazit'], ['#111111', 'Schwarz']];
+
+  function designWarning(accent) {
+    return U.contrastRatio(accent, '#ffffff') < 3
+      ? html`<p class="notice warn small">Diese Farbe ist sehr hell – Firmenname und Linien sind auf weißem Papier schlecht lesbar. Wählen Sie lieber einen dunkleren Ton.</p>` : '';
+  }
+
+  /** Musterbeleg für die Vorschau mit den (noch nicht gespeicherten) Einstellungen. */
+  function sampleDoc(s) {
+    const year = today().slice(0, 4);
+    const inv = K.newDraft('invoice', {
+      number: `RE-${year}-0001`, status: 'final', taxMode: s.tax.kleinunternehmer ? 'kleinunternehmer' : 'standard',
+      introText: s.invoice.introText, closingText: s.invoice.closingText,
+      items: [
+        K.newItem({ name: 'Gravur auf bereitgestelltem Material', details: 'Logo, 40 × 20 mm', quantity: '20', unit: 'H87', price: '12.5', taxRate: '19', articleNo: 'A-0001' }),
+        K.newItem({ name: 'Holzbrett Eiche', quantity: '5', unit: 'H87', price: '24.9', taxRate: '19', articleNo: 'A-0002' }),
+      ],
+    });
+    const buyer = { number: 'K-0001', name: 'Beispiel GmbH', contact: 'Frau Muster', street: 'Hauptstraße 5', zip: '20095', city: 'Hamburg', country: 'DE' };
+    const seller = Object.assign({ name: 'Ihr Name', street: 'Musterstraße 1', zip: '12345', city: 'Musterstadt' }, Object.fromEntries(Object.entries(s.company).filter(([, v]) => v)));
+    return { inv, seller, buyer, totals: C.computeInvoice(inv) };
+  }
+
+  function designPreview(s) {
+    const dz = s.design;
+    return RA.preview.render(sampleDoc(s), { draft: false, einvoice: true, logo: s.company.logo, giroCode: s.invoice.giroCode !== false, accent: dz.accent, font: dz.font, logoPos: dz.logoPos, logoSize: dz.logoSize, showName: dz.showName });
+  }
+
+  function updateDesignPreview() {
+    const form = $('#settings-form');
+    const box = $('#design-preview');
+    if (!form || !box) return;
+    const s = readSettingsForm(form);
+    box.innerHTML = String(designPreview(s));
+    const w = $('#design-warn');
+    if (w) w.innerHTML = String(designWarning(s.design.accent));
+    fitPapers(box.parentNode);
+  }
+
+  async function designPdf() {
+    const s = readSettingsForm($('#settings-form'));
+    const dz = s.design;
+    await UI.loadPdfLibs();
+    const bytes = await UI.busy('Muster-PDF wird erstellt …', () => RA.pdf.build(sampleDoc(s), {
+      draft: true, accent: dz.accent, font: dz.font, logoPos: dz.logoPos, logoSize: dz.logoSize, showName: dz.showName, logo: s.company.logo, giroCode: false,
+    }));
+    UI.fileSheet({ bytes, name: 'Muster-Design.pdf', mime: 'application/pdf', title: 'Muster-PDF', text: 'Beispiel mit Ihrem Design (als Entwurf gekennzeichnet).' });
   }
 
   function updateNumberPreviews() {
@@ -1295,8 +1374,14 @@
     return true;
   }
 
-  async function settingsAction(action) {
+  async function settingsAction(action, btn) {
     if (action === 'settings-save') return saveSettingsFromForm();
+    if (action === 'design-swatch') {
+      const inp = $('[name="design.accent"]');
+      if (inp && btn) { inp.value = btn.dataset.swatch; updateDesignPreview(); const st = $('#settings-state'); if (st) st.textContent = 'Ungespeicherte Änderungen'; }
+      return null;
+    }
+    if (action === 'design-pdf') return designPdf().catch((e) => UI.toast(e.message, 'error'));
     if (action === 'logo-pick') {
       const file = await UI.pickFile('image/*');
       if (!file) return null;
@@ -1679,7 +1764,7 @@
     if (/^(doc-|inv-|convert-|offer-|order-|note-)/.test(action)) { const d = K.docById(parts[1]); if (d) await detailAction(action, d); return null; }
     if (action.startsWith('customer-') && state.pendingCustomer) return customerAction(action, state.pendingCustomer.c, state.pendingCustomer.isNew);
     if (action.startsWith('article-') && state.pendingArticle) return articleAction(action, state.pendingArticle.a, state.pendingArticle.isNew);
-    if (action.startsWith('settings-') || action.startsWith('logo-')) return settingsAction(action);
+    if (action.startsWith('settings-') || action.startsWith('logo-') || action.startsWith('design-')) return settingsAction(action, btn);
     if (['backup', 'restore', 'archive', 'csv', 'persist', 'wipe'].includes(action)) return dataAction(action);
     if (action === 'check-open') return checkOpen();
     if (action === 'check-print') { document.body.classList.add('print-received'); window.print(); setTimeout(() => document.body.classList.remove('print-received'), 500); }
@@ -1689,7 +1774,7 @@
 
   RA.views = {
     viewDashboard, viewDocs, viewEditor, viewDetail, viewProduction, viewCustomers, viewCustomerEditor, viewArticles, viewArticleEditor,
-    viewSettings, viewData, viewCheck, viewLegal, viewMore, storageInfo, fitPapers,
+    viewSettings, viewData, viewCheck, viewLegal, viewMore, storageInfo, fitPapers, updateDesignPreview,
     onEditorInput, onItemNameChange, applyCustomerDefaults, flushSave, readSettingsForm, updateNumberPreviews, handleAction,
   };
 })(globalThis.RA = globalThis.RA || {});

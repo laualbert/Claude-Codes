@@ -84,8 +84,8 @@
       perLineRate: true,
     },
     kleinunternehmer: {
-      label: 'Kleinunternehmer (§ 19 UStG)',
-      help: 'Keine Umsatzsteuer. Voraussetzung: Vorjahresumsatz max. 25.000 € und laufendes Jahr max. 100.000 €.',
+      label: 'Ohne Mehrwertsteuer – Kleinunternehmer (§ 19 UStG)',
+      help: 'Keine Mehrwertsteuer (typisch für Kleingewerbe). Voraussetzung: Kleinunternehmerregelung beim Finanzamt gewählt, Vorjahresumsatz max. 25.000 € und laufendes Jahr max. 100.000 €.',
       cat: 'E', note: KU_TEXT,
     },
     reverse_13b: {

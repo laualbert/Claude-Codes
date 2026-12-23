@@ -9,6 +9,7 @@ Die App lädt zur Laufzeit nichts von fremden Servern.
 | @pdf-lib/fontkit (`fontkit.umd.min.js`) | 1.1.1 | MIT, © 2019 Devon Govett, Andrew Dillon | https://github.com/Hopding/fontkit |
 | qrcode-generator (`qrcode.js`) | 1.4.4 | MIT, © 2009 Kazuhiko Arase | https://github.com/kazuhikoarase/qrcode-generator |
 | Schrift Inter (Teilmenge in `js/assets.js`) | 4.x | SIL Open Font License 1.1, © 2016 The Inter Project Authors | https://github.com/rsms/inter |
+| Schrift Caladea (Teilmenge in `js/assets.js`, Design „Klassisch“) | 1.x | SIL Open Font License 1.1, © 2012 The Caladea Project Authors | https://github.com/huertatipografica/Caladea |
 
 ## MIT-Lizenz (pdf-lib, fontkit, qrcode-generator)
 
@@ -30,7 +31,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
-Der vollständige Lizenztext liegt in `vendor/OFL-Inter.txt`.
+Der vollständige Lizenztext liegt in `vendor/OFL-Inter.txt` bzw. `vendor/OFL-Caladea.txt`.
 
 PREAMBLE – The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font
 projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and

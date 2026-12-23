@@ -69,6 +69,18 @@ async function run(deviceName) {
   await fill(page, '[name="company.registerCourt"]', 'Amtsgericht Charlottenburg');
   await fill(page, '[name="company.registerNumber"]', 'HRB 123456 B');
   await fill(page, '[name="company.managingDirectors"]', 'Erika Muster');
+  assert(await page.locator('input[name="tax.vatMode"][value="none"]').isChecked(), 'Voreinstellung: ohne Mehrwertsteuer (Kleingewerbe/§ 19 UStG)');
+  await page.check('input[name="tax.vatMode"][value="standard"]');
+  // Corporate Design: Farbe, Schrift, Logo-Position
+  await page.click('[data-action="design-swatch"][data-swatch="#0f766e"]');
+  await page.selectOption('[name="design.font"]', 'serif');
+  await page.selectOption('[name="design.logoPos"]', 'left');
+  await page.waitForSelector('#design-preview .paper.font-serif.logo-left[data-accent="#0f766e"]');
+  assert(true, 'Corporate Design: Vorschau zeigt Farbe, Schrift und Logo-Position live');
+  await page.click('[data-action="design-pdf"]');
+  await page.waitForSelector('.modal:has-text("Muster-PDF")', { timeout: 30000 });
+  const designPdf = await sheetDownload();
+  assert(fs.readFileSync(designPdf).slice(0, 5).toString() === '%PDF-', 'Muster-PDF mit eigenem Design');
   await page.click('[data-action="settings-save"]');
   await page.waitForSelector('.toast.success');
   assert(await page.locator('#number-preview').textContent() === `RE-${YEAR}-0001`, 'Nummernkreis Rechnung RE-JJJJ-0001');
@@ -256,12 +268,12 @@ async function run(deviceName) {
 
   /* ---------- Kleinunternehmer + Privatkunde + Aufbewahrungshinweis ---------- */
   await page.goto(BASE + '#/einstellungen');
-  await page.check('[name="tax.kleinunternehmer"]');
+  await page.check('input[name="tax.vatMode"][value="none"]');
   await page.click('[data-action="settings-save"]');
   await page.waitForSelector('.toast.success');
   await page.goto(BASE + '#/beleg/neu?typ=rechnung');
   await page.waitForSelector('#editor');
-  assert(await page.locator('[data-field="taxMode"]').inputValue() === 'kleinunternehmer', 'Neue Rechnung nutzt Kleinunternehmer-Steuerfall');
+  assert(await page.locator('[data-field="taxMode"]').inputValue() === 'kleinunternehmer', 'Neue Rechnung ohne Mehrwertsteuer (Kleinunternehmer)');
   await page.click('[data-action="customer-quick"]');
   await page.click('.modal input[value="b2c"]');
   await fill(page, '.modal [name="name"]', 'Anna Beispiel');

@@ -37,6 +37,8 @@ Weitere Pflichten:
 - Ein **Kleingewerbe** ist ein Gewerbe ohne Eintrag im Handelsregister (kein Kaufmann im Sinne des HGB). Es ist die Standard-Rechtsform der App.
 - Auf Rechnungen muss der **vollständige Name** des Unternehmers stehen (§ 14 Abs. 4 Nr. 1 UStG) – bei einem Kleingewerbe also Vor- und Nachname. Eine Geschäftsbezeichnung ist zusätzlich erlaubt (Feld „Name“ = Geschäftsbezeichnung, Feld „Inhaber/in“ = Vor- und Nachname; die App druckt beides).
 - Rechtsformzusätze wie „e. K.“, „GmbH“ oder „UG“ dürfen ohne Handelsregistereintrag nicht verwendet werden; umgekehrt müssen eingetragene Firmen ihren Zusatz führen (§ 19 HGB, § 4 GmbHG). Die App prüft beides und warnt.
+- Ist eine Geschäftsbezeichnung als Name eingetragen, druckt die App den Inhabernamen („Inh. Vor- und Nachname“) im Briefkopf und in der Fußzeile.
+- **Ohne Mehrwertsteuer** (Voreinstellung der App) bedeutet rechtlich: Kleinunternehmerregelung nach § 19 UStG. Sie setzt voraus, dass Sie sie beim Finanzamt gewählt haben und die Umsatzgrenzen einhalten (Abschnitt 2).
 - **Kleingewerbe ist nicht dasselbe wie Kleinunternehmer:** Die Kleinunternehmerregelung (§ 19 UStG, Abschnitt 2) ist eine reine Umsatzsteuer-Regel und unabhängig von der Rechtsform. Ein Kleingewerbe kann sie nutzen (dann keine Umsatzsteuer auf Rechnungen) – oder regulär Umsatzsteuer ausweisen. In der App ist das ein eigenes Häkchen in den Einstellungen.
 
 ## 2. Kleinunternehmer (§ 19 UStG, § 34a UStDV)
@@ -105,6 +107,7 @@ maßgeblich**; inhaltliche Abweichungen zwischen Bild und XML sind zu vermeiden.
 - **Aufbewahrungsfrist:** **8 Jahre** für Rechnungen und Buchungsbelege (seit 1.1.2025 durch das Bürokratieentlastungsgesetz IV, § 14b Abs. 1 UStG, § 147 Abs. 3 AO), beginnend mit dem Ende des Kalenderjahres der Ausstellung. Für Unternehmen des Finanzsektors gelten abweichende Regeln.
 - **Originalformat:** E-Rechnungen sind im Originalformat (XML bzw. PDF mit XML) aufzubewahren. Das **ZIP-Archiv** der App enthält beides.
 - **Aufbewahrungsort:** im Inland bzw. elektronisch im übrigen Gemeinschaftsgebiet (§ 14b Abs. 2 UStG). Prüfen Sie, wo Ihr Cloud-Speicher die Daten ablegt.
+- **Gestaltung:** Das Corporate Design (Farbe, Schrift, Logo) ist jederzeit änderbar. Beim Festschreiben wird das Design mit dem Beleg gespeichert, damit ein späterer Ausdruck exakt dem versendeten Beleg entspricht.
 - **Verfahrensdokumentation:** Die GoBD verlangen eine Beschreibung Ihres Ablaufs (wer erstellt Rechnungen, wie wird gesichert und archiviert). Diese Datei und das Protokoll der App können dafür als Grundlage dienen.
 
 ## 7. Datenschutz (DSGVO)

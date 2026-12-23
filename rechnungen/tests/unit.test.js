@@ -175,7 +175,7 @@ require(path.join(__dirname, '..', 'js', 'core.js'));
 const K = RA.core;
 
 function freshState() {
-  K.state.settings = K.mergeDefaults({ company: Object.assign({}, seller) });
+  K.state.settings = K.mergeDefaults({ company: Object.assign({}, seller), tax: { kleinunternehmer: false } });
   K.state.customers = [Object.assign({ id: 'c1' }, buyerDE)];
   K.state.docs = [];
   K.state.articles = [];
@@ -251,4 +251,27 @@ test('E-Mail-Texte aus Vorlagen', async () => {
   assert.equal(m.to, 'einkauf@beispiel.example');
   assert.ok(m.subject.startsWith('Angebot AN-2027-0001'));
   assert.ok(m.body.includes('119,00') && m.body.includes('31.03.2027'));
+});
+
+test('Voreinstellung: Kleingewerbe ohne Mehrwertsteuer, Design-Werte werden geprüft', () => {
+  const d = K.mergeDefaults(null);
+  assert.equal(d.company.legalForm, 'kleingewerbe');
+  assert.equal(d.tax.kleinunternehmer, true);
+  assert.equal(K.mergeDefaults({ company: { legalForm: 'einzel' } }).company.legalForm, 'kleingewerbe', 'alte Rechtsform wird übernommen');
+  const bad = K.mergeDefaults({ design: { accent: 'red;}', font: 'comic', logoPos: 'top', logoSize: 'XXL' } });
+  assert.deepEqual([bad.design.accent, bad.design.font, bad.design.logoPos, bad.design.logoSize], ['#1f4e79', 'sans', 'right', 'M']);
+  assert.equal(K.mergeDefaults({ invoice: { accent: '#8a1c2b' } }).design.accent, '#8a1c2b', 'alte Akzentfarbe wird übernommen');
+});
+
+test('Rechtsformzusatz passt zur Rechtsform', () => {
+  assert.match(L.legalFormIssue({ legalForm: 'kleingewerbe', name: 'Laserwerk Mustermann e.K.' }), /Handelsregister/);
+  assert.equal(L.legalFormIssue({ legalForm: 'kleingewerbe', name: 'Laserwerk – Max Mustermann' }), '');
+  assert.match(L.legalFormIssue({ legalForm: 'gmbh', name: 'Muster Design' }), /GmbH/);
+  assert.equal(L.legalFormIssue({ legalForm: 'gmbh', name: 'Muster Design GmbH' }), '');
+});
+
+test('Farbkontrast (WCAG) und Mischfarben', () => {
+  assert.ok(U.contrastRatio('#000000', '#ffffff') > 20);
+  assert.ok(U.contrastRatio('#ffff66', '#ffffff') < 3);
+  assert.equal(U.mixHex('#000000', '#ffffff', 0.5), '#808080');
 });

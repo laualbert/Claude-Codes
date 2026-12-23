@@ -11,7 +11,7 @@
   const X = RA.xml;
   const UI = RA.ui;
 
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.2.0';
   const BACKUP_FORMAT = 2;
 
   const DOC_TYPES = {
@@ -42,7 +42,8 @@
         taxNumber: '', vatId: '', registerCourt: '', registerNumber: '', managingDirectors: '',
         bankName: '', iban: '', bic: '', accountHolder: '', logo: '',
       },
-      tax: { kleinunternehmer: false, prevYearRevenue: '' },
+      // Standard: Kleingewerbe ohne Mehrwertsteuer (Kleinunternehmerregelung § 19 UStG) – in den Einstellungen umstellbar
+      tax: { kleinunternehmer: true, prevYearRevenue: '' },
       invoice: {
         prefix: 'RE', offerPrefix: 'AN', orderPrefix: 'AB', yearInNumber: true, digits: 4, deviceCode: '',
         paymentDays: 14, paymentMeans: 'transfer', defaultUnit: 'H87', defaultRate: '19',
@@ -69,6 +70,7 @@
         invoiceBody: 'Guten Tag,\n\nanbei erhalten Sie die Rechnung {nummer} vom {datum} über {betrag}, zahlbar bis {faellig}.\n\nDie PDF-Datei enthält eine E-Rechnung (ZUGFeRD). Bitte leiten Sie sie unverändert an Ihre Buchhaltung weiter.\n\nMit freundlichen Grüßen\n{firma}',
       },
       labels: { format: 'a4_70x37', qr: true, perPiece: false },
+      design: { accent: '#1f4e79', font: 'sans', logoPos: 'right', logoSize: 'M', showName: true, appColor: true },
       createdAt: nowIso(),
     };
   }
@@ -77,12 +79,26 @@
     const d = defaultSettings();
     if (!s || typeof s !== 'object') return d;
     const m = Object.assign({}, d, s);
-    for (const k of ['company', 'tax', 'invoice', 'offer', 'order', 'mail', 'labels']) m[k] = Object.assign({}, d[k], s[k] || {});
+    for (const k of ['company', 'tax', 'invoice', 'offer', 'order', 'mail', 'labels', 'design']) m[k] = Object.assign({}, d[k], s[k] || {});
+    if (!s.design && s.invoice && s.invoice.accent) m.design.accent = s.invoice.accent;
     if (m.company.logo && !LOGO_RE.test(m.company.logo)) m.company.logo = '';
     if (m.company.legalForm === 'einzel' || !L.LEGAL_FORMS[m.company.legalForm]) m.company.legalForm = 'kleingewerbe';
-    if (!/^#[0-9a-f]{6}$/i.test(m.invoice.accent || '')) m.invoice.accent = '#1f4e79';
+    m.design = sanitizeDesign(m.design);
     m.id = 'main';
     return m;
+  }
+
+  /** Corporate Design: nur bekannte Werte zulassen. */
+  function sanitizeDesign(x) {
+    const d = defaultSettings().design;
+    const o = Object.assign({}, d, x || {});
+    if (!/^#[0-9a-f]{6}$/i.test(o.accent || '')) o.accent = d.accent;
+    if (!['sans', 'serif'].includes(o.font)) o.font = d.font;
+    if (!['right', 'left', 'center'].includes(o.logoPos)) o.logoPos = d.logoPos;
+    if (!['S', 'M', 'L'].includes(o.logoSize)) o.logoSize = d.logoSize;
+    o.showName = o.showName !== false;
+    o.appColor = o.appColor !== false;
+    return { accent: o.accent, font: o.font, logoPos: o.logoPos, logoSize: o.logoSize, showName: o.showName, appColor: o.appColor };
   }
 
   /* ------------------------------------------------------------------ Speicher */
@@ -240,10 +256,11 @@
     return { inv: d, seller, buyer, totals: C.computeInvoice(d) };
   }
 
+  /** Gestaltung eines Belegs: festgeschriebene Belege behalten ihr Design, Entwürfe nutzen das aktuelle. */
   function layoutFor(d) {
-    if (d.layout) return d.layout;
     const s = state.settings;
-    return { accent: s.invoice.accent, logo: s.company.logo, giroCode: s.invoice.giroCode !== false };
+    if (d.layout) return Object.assign({}, s.design, { accent: '#1f4e79', font: 'sans', logoPos: 'right', logoSize: 'M', showName: true }, d.layout);
+    return Object.assign({}, s.design, { logo: s.company.logo, giroCode: s.invoice.giroCode !== false });
   }
 
   function validationFor(d) {
@@ -263,7 +280,8 @@
     delete company.logo;
     d.seller = company;
     d.buyer = buyerSnapshot ? clone(buyerSnapshot) : clone(customerById(d.customerId));
-    d.layout = { accent: state.settings.invoice.accent, logo: state.settings.company.logo || '', giroCode: state.settings.invoice.giroCode !== false };
+    const des = state.settings.design;
+    d.layout = { accent: des.accent, font: des.font, logoPos: des.logoPos, logoSize: des.logoSize, showName: des.showName, logo: state.settings.company.logo || '', giroCode: state.settings.invoice.giroCode !== false };
     d.number = await assignNumber(d);
     const t = C.computeInvoice(d);
     d.totals = { net: String(t.net), tax: String(t.tax), gross: String(t.gross), dueDate: typeOf(d) === 'invoice' && d.kind !== 'cancellation' ? t.dueDate : '' };
@@ -331,7 +349,7 @@
     const lay = layoutFor(d);
     const xml = draft || typeOf(d) !== 'invoice' ? null : X.buildCII(doc, 'zugferd');
     return RA.pdf.build(doc, {
-      draft, xml, accent: lay.accent, logo: lay.logo, giroCode: lay.giroCode,
+      draft, xml, accent: lay.accent, logo: lay.logo, giroCode: lay.giroCode, font: lay.font, logoPos: lay.logoPos, logoSize: lay.logoSize, showName: lay.showName,
       date: d.finalizedAt || nowIso(), documentId: d.hash ? d.hash.slice(0, 32) : undefined,
     });
   }
@@ -443,7 +461,7 @@
 
   RA.core = {
     APP_VERSION, DOC_TYPES, typeBySlug, typeOf, state, clone, today, nowIso, customerById, docById, articleById, docsOfType, LOGO_RE,
-    defaultSettings, mergeDefaults, load, saveDoc, saveCustomer, saveArticle, saveSettings, setMeta, log, requestPersistence,
+    defaultSettings, mergeDefaults, sanitizeDesign, load, saveDoc, saveCustomer, saveArticle, saveSettings, setMeta, log, requestPersistence,
     counterKey, prefixFor, formatNumber, nextNumberPreview, assignNumber, nextStammNumber,
     newItem, itemFromArticle, newDraft, deriveDraft, contentOf, docFor, layoutFor, validationFor, finalize, verifyIntegrity,
     docStatus, prodProgress, buildPdf, pdfName, fillTemplate, mailTexts, backupData, validBackup, applyBackup,

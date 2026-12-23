@@ -16,6 +16,26 @@
     return { parts: p.split('/').filter(Boolean), params: new URLSearchParams(query || '') };
   }
 
+  /** Corporate-Design-Farbe auf die App-Oberfläche übertragen (hell und dunkel). */
+  function applyTheme() {
+    const d = state.settings && state.settings.design;
+    const root = document.documentElement;
+    const props = ['--brand', '--brand-ink', '--brand-soft', '--brand-d', '--brand-d-soft'];
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!d || !d.appColor) {
+      props.forEach((p) => root.style.removeProperty(p));
+      if (meta) meta.setAttribute('content', '#1f4e79');
+      return;
+    }
+    const c = d.accent;
+    root.style.setProperty('--brand', c);
+    root.style.setProperty('--brand-ink', U.contrastRatio(c, '#ffffff') >= 3 ? '#ffffff' : '#111111');
+    root.style.setProperty('--brand-soft', U.mixHex(c, '#ffffff', 0.86));
+    root.style.setProperty('--brand-d', U.mixHex(c, '#ffffff', 0.42));
+    root.style.setProperty('--brand-d-soft', U.mixHex(c, '#182027', 0.7));
+    if (meta) meta.setAttribute('content', c);
+  }
+
   function setTitle(t) {
     document.title = t ? `${t} – Rechnungen` : 'Rechnungen';
     const el = $('#page-title');
@@ -133,6 +153,7 @@
     else { title = 'Übersicht'; content = V.viewDashboard(); nav = 'start'; }
 
     view.innerHTML = String(content);
+    applyTheme();
     setTitle(title);
     setActiveNav(nav);
     if (a === 'daten') V.storageInfo();
@@ -163,6 +184,7 @@
       if (el.closest('#settings-form')) {
         const st = $('#settings-state');
         if (st) st.textContent = 'Ungespeicherte Änderungen';
+        if (el.matches('[data-design]')) V.updateDesignPreview();
       }
     });
 
@@ -181,6 +203,7 @@
         if (st) st.textContent = 'Ungespeicherte Änderungen';
       }
       if (el.closest('#settings-form') && /^invoice\.(prefix|offerPrefix|orderPrefix|digits|deviceCode|yearInNumber)$/.test(el.name)) V.updateNumberPreviews();
+      if (el.closest('#settings-form') && (el.matches('[data-design]') || el.name === 'tax.vatMode')) V.updateDesignPreview();
     });
 
     document.addEventListener('focusout', (e) => {

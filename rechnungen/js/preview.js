@@ -29,11 +29,11 @@
     const nl = (s) => String(s || '').split('\n').map((line, i) => html`${i ? raw('<br>') : ''}${line}`);
 
     return html`
-<article class="paper${draft ? ' is-draft' : ''}" lang="de">
+<article class="paper${draft ? ' is-draft' : ''} font-${opts.font === 'serif' ? 'serif' : 'sans'} logo-${['left', 'center'].includes(opts.logoPos) ? opts.logoPos : 'right'} logo-size-${['S', 'L'].includes(opts.logoSize) ? opts.logoSize : 'M'}" lang="de" data-accent="${/^#[0-9a-f]{6}$/i.test(opts.accent || '') ? opts.accent : '#1f4e79'}">
   ${draft ? html`<div class="p-watermark" aria-hidden="true">ENTWURF</div>` : ''}
   <header class="p-head">
-    <div><div class="p-name">${c.name || 'Ihr Firmenname'}</div>
-      <div class="p-sub">${[c.street, [c.zip, c.city].filter(Boolean).join(' '), c.phone ? 'Tel. ' + c.phone : '', c.email].filter(Boolean).join('  ·  ')}</div></div>
+    <div class="p-brand">${opts.showName !== false ? html`<div class="p-name">${c.name || 'Ihr Firmenname'}</div>` : ''}
+      <div class="p-sub">${[c.owner && c.owner !== c.name ? 'Inh. ' + c.owner : '', c.street, [c.zip, c.city].filter(Boolean).join(' '), c.phone ? 'Tel. ' + c.phone : '', c.email].filter(Boolean).join('  ·  ')}</div></div>
     ${logo ? html`<img class="p-logo" src="${logo}" alt="Logo">` : ''}
   </header>
   <div class="p-top">
