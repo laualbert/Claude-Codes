@@ -1,0 +1,17 @@
+{
+  "name": "rechnungen-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rechtskonforme Rechnungen nach deutschem Recht mit E-Rechnung (ZUGFeRD/XRechnung) – offline-fähige Web-App für iPhone und Mac.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "serve": "python3 -m http.server 8765",
+    "e2e": "node tests/e2e.js http://127.0.0.1:8765/ tests/out"
+  },
+  "devDependencies": {
+    "pdf-lib": "1.17.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "playwright": "^1.50.0"
+  }
+}

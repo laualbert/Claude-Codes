@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Rechnungen</title>
+<meta name="description" content="Angebote, Auftragsbestätigungen und Rechnungen – rechtskonform nach deutschem Recht, mit E-Rechnung (ZUGFeRD/XRechnung), Produktionsübersicht und Etiketten. Offline auf iPhone und Mac, alle Daten bleiben auf dem Gerät.">
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rechnungen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#view">Zum Inhalt springen</a>
+<div class="shell">
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="28" height="28"> Rechnungen</a>
+    <a data-nav="start" href="#/">Übersicht</a>
+    <a data-nav="angebote" href="#/belege?typ=angebot">Angebote</a>
+    <a data-nav="auftraege" href="#/belege?typ=auftrag">Aufträge</a>
+    <a data-nav="rechnungen" href="#/belege?typ=rechnung">Rechnungen</a>
+    <a data-nav="produktion" href="#/produktion">Produktion</a>
+    <hr>
+    <a data-nav="kunden" href="#/kunden">Kunden</a>
+    <a data-nav="artikel" href="#/artikel">Artikel &amp; Leistungen</a>
+    <a data-nav="pruefen" href="#/pruefen">E-Rechnung prüfen</a>
+    <hr>
+    <a data-nav="einstellungen" href="#/einstellungen">Einstellungen</a>
+    <a data-nav="daten" href="#/daten">Datensicherung</a>
+    <a data-nav="recht" href="#/recht">Rechtliches &amp; Hilfe</a>
+    <p class="sidebar-foot">Alle Daten bleiben auf diesem Gerät.</p>
+  </nav>
+  <div class="main-col">
+    <header class="topbar">
+      <h1 id="page-title">Rechnungen</h1>
+      <button type="button" class="btn primary small topbar-new" data-action="new-menu">+ Neu</button>
+    </header>
+    <main id="view" tabindex="-1"><p class="muted center">Wird geladen …</p></main>
+  </div>
+  <nav class="tabbar" aria-label="Navigation">
+    <a data-nav="start" href="#/"><span class="ti" aria-hidden="true">⌂</span>Start</a>
+    <a data-nav="belege" href="#/belege?typ=rechnung"><span class="ti" aria-hidden="true">≡</span>Belege</a>
+    <a data-nav="produktion" href="#/produktion"><span class="ti" aria-hidden="true">⚙</span>Produktion</a>
+    <a data-nav="kunden" href="#/kunden"><span class="ti" aria-hidden="true">☺</span>Kunden</a>
+    <a data-nav="mehr" href="#/mehr"><span class="ti" aria-hidden="true">…</span>Mehr</a>
+  </nav>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="busy" class="busy" hidden><div class="spinner" aria-hidden="true"></div><span>Bitte warten …</span></div>
+<noscript><p class="notice error">Bitte JavaScript aktivieren – die App läuft vollständig im Browser.</p></noscript>
+<script src="js/util.js"></script>
+<script src="js/money.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/xml.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/epc.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/store.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
