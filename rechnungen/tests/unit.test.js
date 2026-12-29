@@ -275,3 +275,44 @@ test('Farbkontrast (WCAG) und Mischfarben', () => {
   assert.ok(U.contrastRatio('#ffff66', '#ffffff') < 3);
   assert.equal(U.mixHex('#000000', '#ffffff', 0.5), '#808080');
 });
+
+test('Logo wird nur einmal gespeichert, bleibt prüfbar und kommt mit der Datensicherung mit', async () => {
+  const st = freshState();
+  const logo = 'data:image/png;base64,' + 'iVBORw0KGgo'.repeat(400);
+  st.settings.company.logo = logo;
+  const a = K.newDraft('invoice', { customerId: 'c1', items: [K.newItem({ name: 'Gravur', quantity: '1', price: '10' })] });
+  const b = K.newDraft('invoice', { customerId: 'c1', items: [K.newItem({ name: 'Gravur', quantity: '2', price: '10' })] });
+  st.docs.push(a, b);
+  await K.finalize(a);
+  await K.finalize(b);
+  assert.equal(a.layout.logo, undefined, 'kein Bild im Beleg selbst');
+  assert.match(a.layout.logoRef, /^logo:[0-9a-f]{64}$/);
+  assert.equal(a.layout.logoRef, b.layout.logoRef, 'gleiches Logo, ein Eintrag');
+  assert.equal(Object.keys(st.meta).filter((k) => k.startsWith('logo:')).length, 1);
+  assert.equal(K.layoutFor(a).logo, logo, 'Logo wird beim Anzeigen aufgelöst');
+  st.settings.company.logo = '';
+  assert.equal(K.layoutFor(a).logo, logo, 'späteres Entfernen ändert festgeschriebene Belege nicht');
+  assert.equal(await K.verifyIntegrity(a), true);
+
+  // Datensicherung: Einspielen (Zusammenführen) in einen leeren Bestand
+  const backup = JSON.parse(JSON.stringify(K.backupData()));
+  backup.meta.push({ id: 'logo:' + 'f'.repeat(64), value: 'javascript:alert(1)' });
+  freshState();
+  await K.applyBackup(backup, { mode: 'merge', settings: true });
+  const a2 = K.docById(a.id);
+  assert.equal(K.layoutFor(a2).logo, logo, 'Logo kommt beim Zusammenführen mit');
+  assert.equal(await K.verifyIntegrity(a2), true);
+  assert.equal(K.state.meta['logo:' + 'f'.repeat(64)], undefined, 'ungültige Logo-Einträge werden verworfen');
+
+  // Ersetzen-Modus (load() öffnet den Speicher neu – hier denselben Testspeicher)
+  const mem = freshState().db;
+  const open = RA.store.open;
+  RA.store.open = async () => mem;
+  try { await K.applyBackup(backup, { mode: 'replace' }); } finally { RA.store.open = open; }
+  assert.equal(K.layoutFor(K.docById(b.id)).logo, logo);
+  assert.equal(K.state.meta['logo:' + 'f'.repeat(64)], undefined);
+
+  // Manipuliertes Logo wird erkannt
+  K.state.meta[a.layout.logoRef] = 'data:image/png;base64,AAAA';
+  assert.equal(await K.verifyIntegrity(K.docById(a.id)), false);
+});

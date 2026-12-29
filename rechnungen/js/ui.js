@@ -136,6 +136,8 @@
 
   /** PDF-Bibliotheken erst bei Bedarf laden (schnellerer App-Start). */
   function loadPdfLibs() {
+    // Einzeldatei-Version: alles ist bereits eingebettet
+    if (globalThis.PDFLib && globalThis.fontkit && RA.assets && RA.pdf && RA.labels) return Promise.resolve();
     return Promise.all(['vendor/pdf-lib.min.js', 'vendor/fontkit.umd.min.js', 'js/assets.js', 'js/pdf.js', 'js/labels.js'].map(loadScript));
   }
 

@@ -71,6 +71,11 @@ async function run(deviceName) {
   await fill(page, '[name="company.managingDirectors"]', 'Erika Muster');
   assert(await page.locator('input[name="tax.vatMode"][value="none"]').isChecked(), 'Voreinstellung: ohne Mehrwertsteuer (Kleingewerbe/§ 19 UStG)');
   await page.check('input[name="tax.vatMode"][value="standard"]');
+  // Logo (festgeschriebene Belege verweisen per Prüfsumme darauf, gespeichert wird es nur einmal)
+  const [logoChooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-action="logo-pick"]')]);
+  await logoChooser.setFiles(path.join(__dirname, '..', 'icons', 'apple-touch-icon.png'));
+  await page.waitForSelector('img.logo-preview');
+  assert(await page.locator('input[name="tax.vatMode"][value="standard"]').isChecked(), 'Logo übernommen, Eingaben bleiben erhalten');
   // Corporate Design: Farbe, Schrift, Logo-Position
   await page.click('[data-action="design-swatch"][data-swatch="#0f766e"]');
   await page.selectOption('[name="design.font"]', 'serif');
@@ -304,6 +309,8 @@ async function run(deviceName) {
   const backupFile = await sheetDownload();
   const backup = JSON.parse(fs.readFileSync(backupFile, 'utf8'));
   assert(backup.docs.length === 6 && backup.customers.length === 2 && backup.articles.length === 2, 'Sicherung: 6 Belege, 2 Kunden, 2 Artikel');
+  const logoKeys = backup.meta.filter((m) => /^logo:[0-9a-f]{64}$/.test(m.id));
+  assert(logoKeys.length === 1 && backup.docs.every((d) => d.status === 'draft' || (d.layout && d.layout.logoRef === logoKeys[0].id && !d.layout.logo)), 'Logo nur einmal gespeichert, Belege verweisen per Prüfsumme');
   await page.click('[data-action="archive"]');
   await page.waitForSelector('.modal:has-text("Archiv bereit")', { timeout: 90000 });
   const zipFile = await sheetDownload();
@@ -340,6 +347,9 @@ async function run(deviceName) {
   await p2.click('.modal-actions button');
   await p2.goto(BASE + '#/belege?typ=rechnung');
   assert(await p2.locator('.list-row').count() === 4, 'Import: 4 Rechnungen auf zweitem Gerät');
+  await p2.locator('.list-row').first().click();
+  await p2.waitForSelector('.paper img.p-logo', { timeout: 15000 });
+  assert(true, 'Import: Logo erscheint auf festgeschriebener Rechnung');
   await p2.goto(BASE + '#/artikel');
   assert(await p2.locator('.list-row').count() === 2, 'Import: Artikelstamm übernommen');
   await ctx2.close();

@@ -64,7 +64,25 @@
       if (old && !localStorage.getItem(this.key('docs'))) { localStorage.setItem(this.key('docs'), old); localStorage.removeItem(this.key('invoices')); }
     }
     read(store) { try { return JSON.parse(localStorage.getItem(this.key(store)) || '{}'); } catch (e) { return {}; } }
-    save(store, map) { localStorage.setItem(this.key(store), JSON.stringify(map)); }
+    save(store, map) {
+      try {
+        localStorage.setItem(this.key(store), JSON.stringify(map));
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+          throw new Error('Der Speicher dieses Browsers ist voll – die Änderung wurde nicht gespeichert. Bitte unter „Daten“ eine Datensicherung erstellen und die App über ihre Web-Adresse nutzen (dort ist viel mehr Platz).');
+        }
+        throw e;
+      }
+    }
+    /** Ungefähr belegter Platz in Byte (localStorage zählt UTF-16, also 2 Byte je Zeichen). */
+    usage() {
+      let n = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('rechnungen-app:')) n += (k.length + (localStorage.getItem(k) || '').length) * 2;
+      }
+      return n;
+    }
     async getAll(store) { return Object.values(this.read(store)); }
     async put(store, obj) { const m = this.read(store); m[obj.id] = obj; this.save(store, m); }
     async putMany(store, objs) { const m = this.read(store); objs.forEach((o) => { m[o.id] = o; }); this.save(store, m); }

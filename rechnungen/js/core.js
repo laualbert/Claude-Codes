@@ -11,7 +11,7 @@
   const X = RA.xml;
   const UI = RA.ui;
 
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.2.1';
   const BACKUP_FORMAT = 2;
 
   const DOC_TYPES = {
@@ -32,6 +32,9 @@
   const articleById = (id) => state.articles.find((a) => a.id === id) || null;
   const docsOfType = (t) => state.docs.filter((d) => typeOf(d) === t);
   const LOGO_RE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+  /** Logos festgeschriebener Belege liegen einmalig unter „logo:<SHA-256>“ im Meta-Speicher. */
+  const LOGO_REF_RE = /^logo:[0-9a-f]{64}$/;
+  const validMeta = (m) => !/^logo:/.test(m.id) || (LOGO_REF_RE.test(m.id) && typeof m.value === 'string' && LOGO_RE.test(m.value));
 
   /* ------------------------------------------------------------------ Standardwerte */
   function defaultSettings() {
@@ -259,7 +262,11 @@
   /** Gestaltung eines Belegs: festgeschriebene Belege behalten ihr Design, Entwürfe nutzen das aktuelle. */
   function layoutFor(d) {
     const s = state.settings;
-    if (d.layout) return Object.assign({}, s.design, { accent: '#1f4e79', font: 'sans', logoPos: 'right', logoSize: 'M', showName: true }, d.layout);
+    if (d.layout) {
+      const lay = Object.assign({}, s.design, { accent: '#1f4e79', font: 'sans', logoPos: 'right', logoSize: 'M', showName: true }, d.layout);
+      if (!lay.logo && lay.logoRef) lay.logo = LOGO_RE.test(state.meta[lay.logoRef] || '') ? state.meta[lay.logoRef] : '';
+      return lay;
+    }
     return Object.assign({}, s.design, { logo: s.company.logo, giroCode: s.invoice.giroCode !== false });
   }
 
@@ -281,7 +288,12 @@
     d.seller = company;
     d.buyer = buyerSnapshot ? clone(buyerSnapshot) : clone(customerById(d.customerId));
     const des = state.settings.design;
-    d.layout = { accent: des.accent, font: des.font, logoPos: des.logoPos, logoSize: des.logoSize, showName: des.showName, logo: state.settings.company.logo || '', giroCode: state.settings.invoice.giroCode !== false };
+    // Das Logo wird nur einmal gespeichert (inhaltsadressiert); der Beleg verweist per SHA-256 darauf.
+    // So bleibt der Beleg unveränderbar (Prüfsumme deckt den Verweis ab), ohne das Bild in jedem Beleg zu kopieren.
+    const logo = state.settings.company.logo || '';
+    const logoRef = logo ? 'logo:' + (await U.sha256Hex(logo)) : '';
+    if (logoRef && state.meta[logoRef] !== logo) await setMeta(logoRef, logo);
+    d.layout = { accent: des.accent, font: des.font, logoPos: des.logoPos, logoSize: des.logoSize, showName: des.showName, logoRef, giroCode: state.settings.invoice.giroCode !== false };
     d.number = await assignNumber(d);
     const t = C.computeInvoice(d);
     d.totals = { net: String(t.net), tax: String(t.tax), gross: String(t.gross), dueDate: typeOf(d) === 'invoice' && d.kind !== 'cancellation' ? t.dueDate : '' };
@@ -311,7 +323,10 @@
 
   async function verifyIntegrity(d) {
     if (!d.hash) return null;
-    return (await U.sha256Hex(U.canonicalJSON(contentOf(d)))) === d.hash;
+    if ((await U.sha256Hex(U.canonicalJSON(contentOf(d)))) !== d.hash) return false;
+    const ref = d.layout && d.layout.logoRef;
+    if (ref && state.meta[ref] && 'logo:' + (await U.sha256Hex(state.meta[ref])) !== ref) return false;
+    return true;
   }
 
   /** Status für Listen und Badges. */
@@ -393,7 +408,9 @@
     if (!['invoice', 'offer', 'order'].includes(o.docType)) return null;
     if (!Array.isArray(o.items)) o.items = [];
     o.items = o.items.filter((it) => it && typeof it === 'object');
+    if (o.layout && typeof o.layout !== 'object') delete o.layout;
     if (o.layout && o.layout.logo && !LOGO_RE.test(o.layout.logo)) o.layout.logo = '';
+    if (o.layout && o.layout.logoRef && !LOGO_REF_RE.test(o.layout.logoRef)) o.layout.logoRef = '';
     if (o.production && typeof o.production !== 'object') o.production = {};
     return o;
   };
@@ -404,7 +421,7 @@
     const docs = (data.docs || data.invoices || []).map(sanitizeDoc).filter(Boolean);
     const articles = (data.articles || []).map(sanitizeRecord).filter(Boolean);
     const logs = (data.log || []).map(sanitizeRecord).filter(Boolean);
-    const meta = (data.meta || []).map(sanitizeRecord).filter(Boolean);
+    const meta = (data.meta || []).map(sanitizeRecord).filter(Boolean).filter(validMeta);
     if (choice.mode === 'replace') {
       for (const s of RA.store.STORES) await state.db.clear(s);
       state.settings = mergeDefaults(data.settings);
@@ -454,7 +471,7 @@
     for (const m of meta) {
       if (/^counter/.test(m.id) || /Counter$/.test(m.id)) {
         if ((Number(m.value) || 0) > (state.meta[m.id] || 0)) await setMeta(m.id, Number(m.value));
-      }
+      } else if (LOGO_REF_RE.test(m.id) && !state.meta[m.id]) await setMeta(m.id, m.value);
     }
     return report;
   }

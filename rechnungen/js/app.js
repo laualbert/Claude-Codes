@@ -253,6 +253,7 @@
       return;
     }
     if (state.db.kind === 'memory') UI.toast('Achtung: Dieser Browser erlaubt keine dauerhafte Speicherung. Daten gehen beim Schließen verloren.', 'error', 10000);
+    else if (state.db.kind === 'localstorage' && state.db.usage && state.db.usage() > 3.5 * 1024 * 1024) UI.toast('Der Browser-Speicher ist fast voll. Bitte eine Datensicherung erstellen – Details unter „Daten“.', 'error', 10000);
     bindEvents();
     await render();
     registerServiceWorker();

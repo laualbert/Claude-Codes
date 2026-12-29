@@ -1,5 +1,5 @@
 // Offline-Cache. Bei jeder Änderung an den Dateien die Version erhöhen, damit Updates ankommen.
-const CACHE = 'rechnungen-v1.2.0';
+const CACHE = 'rechnungen-v1.2.1';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/util.js', './js/money.js', './js/legal.js', './js/calc.js', './js/texts.js', './js/xml.js', './js/epc.js',

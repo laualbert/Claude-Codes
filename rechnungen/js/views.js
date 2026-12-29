@@ -1425,6 +1425,7 @@
     <section class="card">
       <h2>Speicher</h2>
       <p id="storage-info" class="muted">Speicherart: ${state.db.kind === 'indexeddb' ? 'IndexedDB' : state.db.kind === 'localstorage' ? 'localStorage' : 'nur Arbeitsspeicher (Daten gehen beim Schließen verloren!)'}</p>
+      ${state.db.kind === 'localstorage' ? localStorageNotice() : ''}
       <button type="button" class="btn small" data-action="persist">Dauerhafte Speicherung anfordern</button>
     </section>
     <section class="card">
@@ -1437,6 +1438,12 @@
       <p class="muted small">Nur sinnvoll, wenn Sie vorher ein Archiv bzw. eine Sicherung erstellt haben. Gesetzliche Aufbewahrungspflichten bleiben bestehen.</p>
       <button type="button" class="btn danger" data-action="wipe">Alle Daten auf diesem Gerät löschen …</button>
     </section>`;
+  }
+
+  /** localStorage (z. B. Safari bei lokal geöffneter Datei) ist auf ca. 5 MB begrenzt – Füllstand anzeigen. */
+  function localStorageNotice() {
+    const pct = Math.min(100, Math.round(((state.db.usage ? state.db.usage() : 0) / (5 * 1024 * 1024)) * 100));
+    return html`<p class="notice ${pct >= 70 ? 'warn' : 'info'} small">Dieser Browser speichert hier nur in einem kleinen Speicher (ca. 5 MB), davon belegt: ${pct} %. Für den Dauerbetrieb die App besser über ihre Web-Adresse öffnen (iPhone: „Zum Home-Bildschirm“, Mac: „Zum Dock hinzufügen“) – dort ist viel mehr Platz. Datensicherungen funktionieren in beiden Fällen.</p>`;
   }
 
   async function storageInfo() {

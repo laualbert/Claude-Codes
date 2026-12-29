@@ -40,12 +40,26 @@ z. B. über GitHub Pages dieses Repositorys (nach dem Zusammenführen in `main`,
 **Mac**
 - Safari (ab macOS 14): Adresse öffnen → **Ablage → „Zum Dock hinzufügen“** – die App erscheint wie ein normales Programm im Dock.
 - Chrome/Edge: Symbol „App installieren“ in der Adressleiste.
-- Ohne Internet/Server: Ordner herunterladen und `index.html` im Browser öffnen.
+- Ohne Internet/Server: die Einzeldatei **`Rechnungen.html`** doppelklicken (siehe unten).
 
 > **Wichtig:** Jedes Gerät (und jede installierte App) hat einen eigenen Datenbestand. Zum Abgleich zwischen
 > iPhone und Mac: **Datensicherung → Sicherung erstellen** (z. B. in iCloud Drive speichern) und auf dem anderen Gerät
 > **Sicherung einspielen → Zusammenführen**. Vergeben Sie unter *Einstellungen → Rechnungsnummern* je Gerät ein
 > eigenes Kürzel (z. B. `M` und `I`), dann können nie doppelte Rechnungsnummern entstehen.
+
+**Einzeldatei und Download-Paket**
+
+`python3 tools/build_release.py` erzeugt in `dist/`:
+
+- `Rechnungen.html` – die komplette App in **einer** Datei (alle Skripte, Schriften und Icons eingebettet,
+  Sicherheitsrichtlinie über Prüfsummen). Doppelklick genügt, läuft offline in Safari, Chrome, Edge und Firefox.
+- `Rechnungen-App-<Version>.zip` – Einzeldatei, Ordner `web/` zum Hochladen auf einen Webspace (für die
+  Installation auf dem iPhone) und eine Kurzanleitung `LIESMICH.txt`.
+
+Wird die Einzeldatei lokal geöffnet, nutzen manche Browser (z. B. Safari) nur den kleinen „localStorage“
+(ca. 5 MB). Die App zeigt unter *Daten* den Füllstand und warnt rechtzeitig; für den Dauerbetrieb ist die
+installierte Web-App (viel mehr Speicher) die bessere Wahl. Logos werden nur einmal gespeichert – Belege
+verweisen über die SHA-256-Prüfsumme darauf.
 
 Ein DMG ist nicht nötig: Die über „Zum Dock hinzufügen“ installierte Web-App verhält sich wie eine Mac-App,
 braucht keine Freigabe durch Gatekeeper und aktualisiert sich selbst.
@@ -108,6 +122,7 @@ node --test tests/unit.test.js                     # Rechenlogik, Prüfregeln, X
 python3 -m http.server 8765 &                      # App lokal bereitstellen
 npm i -D playwright && node tests/e2e.js http://127.0.0.1:8765/ tests/out   # Browser-Test (Desktop + iPhone)
 tools/validate.sh tests/out                        # E-Rechnungen offiziell prüfen (Java + Mustang-CLI)
+python3 tools/build_release.py /tmp/rel && node tests/e2e.js file:///tmp/rel/Rechnungen.html tests/out-single   # Einzeldatei testen
 ```
 
 Die erzeugten Dateien wurden mit dem **Mustang-Validator 2.27.0** geprüft (veraPDF 1.30 für PDF/A-3b sowie
