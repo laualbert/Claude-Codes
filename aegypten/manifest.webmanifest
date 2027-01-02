@@ -1,0 +1,17 @@
+{
+  "name": "Englisch & Ägyptisch",
+  "short_name": "Ägypten",
+  "description": "Flüssiges Reise-Englisch für Ägypten plus die ägyptischen Basics: Hallo, Danke, Tschüss.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b6e79",
+  "theme_color": "#0b6e79",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

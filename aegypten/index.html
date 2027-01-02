@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Englisch & Ägyptisch</title>
+<meta name="claude:search" content="Offline-Sprachtrainer fürs Handy: Englisch-Sätze für Hotel, Geld wechseln, Restaurant, Basar und Taxi, dazu ägyptisch-arabische Grußformeln und Danke. Lernkarten mit Vorlesen, Quiz und Mini-Dialogen, dazu ein Spickzettel mit Großanzeige. Sandfarben mit Nil-Türkis, ähnlich einer kleinen Vokabel-App.">
+<meta name="description" content="Flüssiges Reise-Englisch für Ägypten plus die ägyptischen Basics: Hallo, Danke, Tschüss.">
+<meta name="theme-color" content="#0b6e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ägypten">
+<style>
+:root {
+  --red: #ce1126;
+  --gold: #e0a526;
+  --bg: #faf6ee;
+  --surface: #ffffff;
+  --surface-2: #f1eadb;
+  --text: #1d1b17;
+  --muted: #675f52;
+  --border: #e2d8c4;
+  --accent: #0b6e79;
+  --accent-text: #ffffff;
+  --ok-bg: #dff2ef;
+  --ok: #0b6e62;
+  --bad-bg: #fbe3e4;
+  --bad: #b0172a;
+  --shadow: 0 2px 10px rgba(60,40,0,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12110e; --surface: #1d1b17; --surface-2: #2a2620; --text: #f3efe6; --muted: #b0a794;
+    --border: #3a342b; --accent: #1c9aa6; --ok-bg: #123530; --ok: #6fd6c6; --bad-bg: #3d1719; --bad: #ff8c90;
+    --shadow: 0 2px 10px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12110e; --surface: #1d1b17; --surface-2: #2a2620; --text: #f3efe6; --muted: #b0a794;
+  --border: #3a342b; --accent: #1c9aa6; --ok-bg: #123530; --ok: #6fd6c6; --bad-bg: #3d1719; --bad: #ff8c90;
+  --shadow: 0 2px 10px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+button { font: inherit; color: inherit; }
+.flag { display: flex; height: 6px; }
+.flag span { flex: 1; }
+header.top {
+  position: sticky; top: 0; z-index: 5; background: var(--surface); box-shadow: var(--shadow);
+  padding-top: env(safe-area-inset-top);
+}
+.top-inner { max-width: 640px; margin: 0 auto; padding: 10px 16px 0; }
+.title-row { display: flex; align-items: center; gap: 10px; }
+.title-row img { width: 30px; height: 30px; border-radius: 7px; }
+.title-row h1 { font-size: 19px; margin: 0; flex: 1; }
+.progress-label { font-size: 14px; color: var(--muted); margin: 8px 0 4px; display: flex; justify-content: space-between; }
+.bar { height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--accent)); border-radius: 99px; transition: width .4s; }
+nav.tabs { display: flex; gap: 6px; margin-top: 10px; }
+nav.tabs button {
+  flex: 1; border: 0; background: none; padding: 10px 0 12px; font-weight: 600; color: var(--muted);
+  border-bottom: 3px solid transparent; cursor: pointer;
+}
+nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--gold); }
+main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 16px 16px 24px; }
+footer { text-align: center; font-size: 14px; color: var(--muted); padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+footer .ok { color: var(--ok); font-weight: 600; }
+footer button { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 8px; cursor: pointer; font-size: 14px; }
+
+.btn {
+  display: block; width: 100%; min-height: 56px; padding: 14px 18px; border-radius: 14px; border: 0;
+  background: var(--accent); color: var(--accent-text); font-weight: 700; font-size: 18px; cursor: pointer; margin-top: 14px;
+}
+.btn.secondary { background: var(--surface-2); color: var(--text); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(.98); }
+
+.lesson-list { display: grid; gap: 10px; }
+.lesson {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; min-height: 72px; cursor: pointer; box-shadow: var(--shadow);
+}
+.lesson .em { font-size: 28px; width: 36px; text-align: center; }
+.lesson .t { flex: 1; }
+.lesson .t small { display: block; color: var(--muted); font-size: 14px; }
+.lesson .st { font-size: 22px; }
+.lesson.done { border-color: var(--accent); }
+.section-h { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
+.intro { color: var(--muted); font-size: 15px; margin: 0 0 4px; }
+
+.steps { display: flex; gap: 6px; margin-bottom: 14px; }
+.steps span { flex: 1; text-align: center; font-size: 13px; font-weight: 600; padding: 6px 0; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.steps span.on { background: var(--gold); color: #1d1b17; }
+.steps span.past { background: var(--ok-bg); color: var(--ok); }
+.lesson-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lesson-head h2 { margin: 0; font-size: 20px; flex: 1; }
+.back { border: 0; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
+  padding: 22px 20px; min-height: 270px; display: flex; flex-direction: column; justify-content: center; text-align: center;
+  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.card .de { font-size: 21px; font-weight: 600; }
+.card .hint { margin-top: 18px; color: var(--muted); font-size: 15px; }
+.card .tg { font-size: 27px; font-weight: 800; color: var(--accent); margin-top: 18px; line-height: 1.2; }
+.card .ar, .q .ar { font-size: 30px; margin-top: 8px; font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif; }
+.card .ph { font-size: 18px; margin-top: 6px; letter-spacing: .02em; }
+.card .not, .feedback .not { margin-top: 12px; color: var(--bad); font-size: 15px; }
+.card .tip { margin-top: 14px; text-align: left; background: var(--surface-2); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+.say-row { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.say {
+  border: 1px solid var(--border); background: var(--surface-2); border-radius: 99px; padding: 8px 14px; min-height: 40px;
+  font-size: 15px; font-weight: 600; cursor: pointer; flex: none;
+}
+.counter { text-align: center; color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.row { display: flex; gap: 10px; }
+.row .btn { flex: 1; }
+
+.q { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); text-align: center; }
+.q .ask { color: var(--muted); font-size: 15px; }
+.q .term { font-size: 24px; font-weight: 800; margin-top: 6px; }
+.q .ar { font-size: 24px; }
+.opts { display: grid; gap: 10px; margin-top: 14px; }
+.opt {
+  min-height: 58px; padding: 12px 16px; border-radius: 14px; text-align: left; border: 2px solid var(--border);
+  background: var(--surface); cursor: pointer; font-size: 17px; font-weight: 600;
+}
+.opt small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; color: var(--text); }
+.feedback { margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 16px; }
+.feedback.ok { background: var(--ok-bg); color: var(--ok); }
+.feedback.bad { background: var(--bad-bg); color: var(--bad); }
+.feedback b { color: var(--text); }
+.feedback .say { margin-left: 6px; vertical-align: middle; min-height: 34px; padding: 4px 12px; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } .bar > div { transition: none; } }
+
+.scene { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; font-size: 15px; margin-bottom: 12px; }
+.chat { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.bubble { max-width: 85%; padding: 10px 14px; border-radius: 18px; font-size: 17px; }
+.bubble small { display: block; font-size: 13px; opacity: .8; margin-top: 2px; }
+.bubble .who { font-size: 12px; font-weight: 700; opacity: .75; display: block; margin-bottom: 2px; }
+.bubble.them { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 6px; }
+.bubble.them .say { margin-left: 6px; min-height: 30px; padding: 2px 10px; font-size: 13px; }
+.bubble.me { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-bottom-right-radius: 6px; }
+.narr { align-self: center; font-size: 14px; color: var(--muted); font-style: italic; text-align: center; padding: 2px 10px; }
+
+.done-box { text-align: center; padding: 26px 10px; }
+.done-box .big { font-size: 64px; }
+.done-box h2 { margin: 8px 0; }
+
+.cheat h2 { font-size: 18px; margin: 24px 0 8px; }
+.rules { background: var(--surface); border: 2px solid var(--gold); border-radius: 16px; padding: 14px 16px; font-size: 15px; }
+.rules p { margin: 0 0 8px; }
+.rules p:last-child { margin: 0; }
+.rules b { color: var(--accent); }
+.phrase { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 6px; cursor: pointer; }
+.phrase .r1 { display: flex; align-items: center; gap: 10px; }
+.phrase .l { flex: 1; font-weight: 700; font-size: 18px; color: var(--accent); }
+.phrase .a { font-size: 20px; font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif; }
+.phrase .p { font-size: 14px; color: var(--muted); }
+.phrase .d { font-size: 15px; }
+.phrase .n { font-size: 14px; color: var(--bad); }
+
+.big-view {
+  position: fixed; inset: 0; z-index: 20; background: var(--surface); display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center; gap: 16px;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+}
+.big-view .bt { font-size: clamp(32px, 9vw, 52px); font-weight: 800; line-height: 1.15; color: var(--text); }
+.big-view .ba { font-size: clamp(38px, 11vw, 60px); font-family: "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif; }
+.big-view .bd { font-size: 18px; color: var(--muted); }
+.big-view .bh { font-size: 14px; color: var(--muted); margin-top: 20px; }
+.update {
+  position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10;
+  max-width: 600px; margin: 0 auto; background: var(--text); color: var(--bg); border: 0;
+  border-radius: 14px; padding: 14px 16px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="flag" aria-hidden="true"><span style="background:#ce1126"></span><span style="background:#ffffff"></span><span style="background:#111111"></span></div>
+  <div class="top-inner">
+    <div class="title-row">
+      <img src="icon.svg" alt="">
+      <h1>Englisch & Ägyptisch</h1>
+    </div>
+    <div class="progress-label"><span id="progress-text">Los geht’s</span><span id="progress-count"></span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" id="bar"><div id="bar-fill" style="width:0%"></div></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-course" aria-selected="true">Kurs</button>
+      <button role="tab" id="tab-cheat" aria-selected="false">Spickzettel</button>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div id="offline-status">Offline-Modus wird vorbereitet …</div>
+  <button id="sound" type="button">🔊 Automatisch vorlesen: an</button><br>
+  <button id="reset" type="button">Fortschritt zurücksetzen</button>
+</footer>
+
+<script>
+'use strict';
+
+/* ---------- Inhalte ----------
+   Englisch: t = englischer Satz, not = so sagt man es lieber NICHT.
+   Ägyptisch: t = Umschrift, ar = arabische Schrift (wird vorgelesen), ph = Aussprache. */
+
+const LESSONS = [
+  {
+    id: 1, lang: 'en', emoji: '👋', title: 'Höflich starten', min: 8,
+    items: [
+      { t: 'Good morning! How are you?', de: 'Guten Morgen! Wie geht’s?', tip: 'Antwort: „I’m good, thanks. And you?“' },
+      { t: 'Excuse me, where’s the toilet?', de: 'Entschuldigung, wo ist die Toilette?', tip: '„Excuse me“ vorneweg macht jede Frage höflich.' },
+      { t: 'Sorry, my English isn’t perfect.', de: 'Sorry, mein Englisch ist nicht perfekt.', tip: 'Nimmt den Druck raus. Danach sind alle netter.' },
+      { t: 'Sorry, could you say that again?', de: 'Sorry, können Sie das nochmal sagen?', tip: 'Zu schnell? Dann: „A bit slower, please.“' },
+      { t: 'I’m from Germany.', de: 'Ich komme aus Deutschland.', tip: '„Where are you from?“ hörst du in Ägypten ständig.' },
+      { t: 'Have a nice day!', de: 'Schönen Tag noch!', tip: 'Zum Abschied. Abends: „Have a nice evening!“' }
+    ],
+    dialog: {
+      scene: 'Erster Morgen im Hotel. Du gehst zum Frühstück.',
+      steps: [
+        { who: 'Kellner', t: 'Good morning, sir! How are you?', de: 'Guten Morgen! Wie geht es Ihnen?', ask: 'Du antwortest freundlich:',
+          options: [['I’m good, thanks. And you?', 'Gut, danke. Und Ihnen?'], ['I am hungry, give food.', 'Ich Hunger, gib Essen.', 'Verständlich, aber ruppig 😄'], ['Have a nice day!', 'Schönen Tag noch!', 'Das sagt man erst zum Abschied.']], answer: 0 },
+        { who: 'Kellner', t: 'Very good! Where are you from?', de: 'Sehr gut! Woher kommen Sie?', ask: 'Du sagst:',
+          options: [['I’m from Germany.', 'Ich komme aus Deutschland.'], ['Germany is my from.', '', 'Holprig. Richtig: „I’m from Germany.“'], ['Excuse me, where’s the toilet?', 'Entschuldigung, wo ist die Toilette?']], answer: 0 },
+        { who: 'Kellner', t: 'Oh, Germany! Would you like coffee or tea?', de: 'Oh, Deutschland! Möchten Sie Kaffee oder Tee?', hideDe: true, ask: 'Er redet schnell. Du hast nichts verstanden:',
+          options: [['Sorry, could you say that again?', 'Sorry, können Sie das nochmal sagen?'], ['Yes.', 'Ja.', 'Riskant, du weißt ja nicht, wozu du Ja sagst 😄'], ['Have a nice day!', 'Schönen Tag noch!']], answer: 0,
+          fb: 'Nachfragen ist höflich, nicht peinlich.' },
+        { who: 'Kellner', t: 'Coffee … or … tea?', de: 'Kaffee … oder … Tee?', ask: 'Jetzt verstehst du. Du lachst und sagst:',
+          options: [['Sorry, my English isn’t perfect.', 'Sorry, mein Englisch ist nicht perfekt.'], ['I become a coffee.', '', '„become“ heißt „werden“. Du würdest ein Kaffee 😄'], ['I’m from Germany.', 'Ich komme aus Deutschland.']], answer: 0,
+          fb: 'Er lacht: „No problem, my friend!“' },
+        { ask: 'Bevor der Kaffee kommt, musst du noch kurz wohin:',
+          options: [['Excuse me, where’s the toilet?', 'Entschuldigung, wo ist die Toilette?'], ['Good morning! How are you?', 'Guten Morgen! Wie geht’s?'], ['I’m from Germany.', 'Ich komme aus Deutschland.']], answer: 0 },
+        { narr: 'Nach dem Frühstück stehst du auf.', ask: 'Du verabschiedest dich vom Kellner:',
+          options: [['Have a nice day!', 'Schönen Tag noch!'], ['Good morning!', 'Guten Morgen!'], ['Sorry, could you say that again?', 'Sorry, können Sie das nochmal sagen?']], answer: 0 }
+      ]
+    }
+  },
+  {
+    id: 2, lang: 'en', emoji: '🏨', title: 'Im Hotel', min: 8,
+    items: [
+      { t: 'Hi, I have a reservation for two nights.', de: 'Hallo, ich habe eine Reservierung für zwei Nächte.', tip: 'Danach einfach den Pass hinlegen. Fertig.' },
+      { t: 'What’s the Wi-Fi password, please?', de: 'Wie ist das WLAN-Passwort?', not: 'What is the WLAN password?', tip: 'WLAN heißt „Wi-Fi“ (wai-fai). „WLAN“ versteht keiner.' },
+      { t: 'What time is breakfast?', de: 'Wann gibt es Frühstück?', tip: '„What time …?“ = Um wie viel Uhr …?' },
+      { t: 'The air conditioning isn’t working.', de: 'Die Klimaanlage geht nicht.', not: 'The klima is kaputt.', tip: 'Kurz: „the AC“ (ej-sie).' },
+      { t: 'Could I get a late check-out?', de: 'Kann ich später auschecken?', tip: '„Could I …?“ ist die höflichste Art zu fragen.' },
+      { t: 'Can I leave my bags here?', de: 'Kann ich mein Gepäck hier lassen?', not: 'Can I let my luggage here?', tip: 'Hier lassen = „leave“, nicht „let“.' }
+    ],
+    dialog: {
+      scene: 'Check-in an der Rezeption.',
+      steps: [
+        { who: 'Rezeption', t: 'Welcome! How can I help you?', de: 'Willkommen! Wie kann ich helfen?', ask: 'Du sagst:',
+          options: [['Hi, I have a reservation for two nights.', 'Hallo, ich habe eine Reservierung für zwei Nächte.'], ['I have reserved me two nights.', '', 'Holprig. Besser: „I have a reservation …“'], ['Could I get a late check-out?', 'Kann ich später auschecken?', 'Das kommt erst am Ende 😉']], answer: 0 },
+        { who: 'Rezeption', t: 'Perfect. Here is your key, room 214.', de: 'Perfekt. Hier ist Ihr Schlüssel, Zimmer 214.', ask: 'Du brauchst Internet:',
+          options: [['What’s the Wi-Fi password, please?', 'Wie ist das WLAN-Passwort?'], ['What is the WLAN password?', '', '„WLAN“ versteht hier keiner. Sag „Wi-Fi“.'], ['What time is breakfast?', 'Wann gibt es Frühstück?']], answer: 0 },
+        { who: 'Rezeption', t: 'It’s on your key card.', de: 'Es steht auf Ihrer Schlüsselkarte.', ask: 'Du fragst nach dem Frühstück:',
+          options: [['What time is breakfast?', 'Wann gibt es Frühstück?'], ['Can I leave my bags here?', 'Kann ich mein Gepäck hier lassen?'], ['The air conditioning isn’t working.', 'Die Klimaanlage geht nicht.']], answer: 0 },
+        { narr: 'Abends im Zimmer: 30 Grad, die Klimaanlage bleibt stumm.', ask: 'Du rufst die Rezeption an:',
+          options: [['The air conditioning isn’t working.', 'Die Klimaanlage geht nicht.'], ['The klima is kaputt.', '', 'Verständlich 😄 Geschmeidig: „The air conditioning isn’t working.“'], ['What’s the Wi-Fi password, please?', 'Wie ist das WLAN-Passwort?']], answer: 0 },
+        { narr: 'Abreisetag. Dein Flug geht erst abends.', ask: 'Du fragst an der Rezeption:',
+          options: [['Could I get a late check-out?', 'Kann ich später auschecken?'], ['Hi, I have a reservation for two nights.', 'Hallo, ich habe eine Reservierung für zwei Nächte.'], ['What time is breakfast?', 'Wann gibt es Frühstück?']], answer: 0 },
+        { who: 'Rezeption', t: 'Sorry, we’re fully booked today.', de: 'Leider sind wir heute ausgebucht.', ask: 'Kein Problem. Dann eben so:',
+          options: [['Can I leave my bags here?', 'Kann ich mein Gepäck hier lassen?'], ['Can I let my luggage here?', '', '„let“ passt nicht. Hier lassen = „leave“.'], ['What time is breakfast?', 'Wann gibt es Frühstück?']], answer: 0,
+          fb: '„Of course!“ Du gehst entspannt an den Pool.' }
+      ]
+    }
+  },
+  {
+    id: 3, lang: 'en', emoji: '💱', title: 'Geld wechseln', min: 8,
+    items: [
+      { t: 'Hi, can I change money here?', de: 'Hallo, kann ich hier Geld wechseln?', not: 'Can I change here my money?', tip: '„here“ gehört ans Ende. Schon klingt’s geschmeidig.' },
+      { t: 'I’d like to change 200 euros, please.', de: 'Ich möchte 200 Euro wechseln, bitte.', not: 'I want change 200 euro.', tip: '„I’d like …“ = ich hätte gern. Viel höflicher als „I want“.' },
+      { t: 'What’s the exchange rate today?', de: 'Wie ist der Kurs heute?', not: 'How is the course?', tip: 'Kurs = „rate“. „Course“ ist ein Kurs in der Schule.' },
+      { t: 'Can you do a better rate?', de: 'Geht ein besserer Kurs?', not: 'For good Kurse?', tip: 'Fragen kostet nichts. Lächeln hilft.' },
+      { t: 'Is there a fee?', de: 'Gibt es eine Gebühr?', tip: '„fee“ = Gebühr. Immer vorher fragen.' },
+      { t: 'Could I have some small notes, please?', de: 'Kann ich ein paar kleine Scheine haben?', tip: 'Kleine Scheine brauchst du fürs Trinkgeld (Bakschisch).' }
+    ],
+    dialog: {
+      scene: 'An der Wechselstube. Du hast Euro, brauchst ägyptische Pfund („pounds“).',
+      steps: [
+        { ask: 'Du gehst zum Schalter und fragst:',
+          options: [['Hi, can I change money here?', 'Hallo, kann ich hier Geld wechseln?'], ['Hello, can I change here my money?', '', 'Fast! Geschmeidig: „Can I change money here?“ – „here“ ans Ende.'], ['What’s the Wi-Fi password, please?', 'Wie ist das WLAN-Passwort?']], answer: 0 },
+        { who: 'Kassierer', t: 'Sure! How much?', de: 'Klar! Wie viel?', ask: 'Du willst 200 Euro wechseln:',
+          options: [['I’d like to change 200 euros, please.', 'Ich möchte 200 Euro wechseln, bitte.'], ['I want change 200 euro.', '', 'Verständlich, aber ruppig. Höflich: „I’d like to change …“'], ['Is there a fee?', 'Gibt es eine Gebühr?']], answer: 0 },
+        { ask: 'Vorher willst du den Kurs wissen:',
+          options: [['What’s the exchange rate today?', 'Wie ist der Kurs heute?'], ['How is the course?', '', '„course“ ist ein Schulkurs. Kurs = „rate“.'], ['Could I get a late check-out?', 'Kann ich später auschecken?']], answer: 0 },
+        { who: 'Kassierer', t: 'Here’s the rate. Plus a small fee.', de: 'Hier ist der Kurs. Plus eine kleine Gebühr.', ask: 'Du versuchst es mit Charme:',
+          options: [['Can you do a better rate?', 'Geht ein besserer Kurs?'], ['For good Kurse?', '', 'Haha, fast 😄 Geschmeidig: „Can you do a better rate?“'], ['Keep the change.', 'Stimmt so.']], answer: 0 },
+        { who: 'Kassierer', t: 'OK, for you: no fee.', de: 'Okay, für Sie: ohne Gebühr.', ask: 'Du brauchst Kleingeld fürs Trinkgeld:',
+          options: [['Could I have some small notes, please?', 'Kann ich ein paar kleine Scheine haben?'], ['Is there a fee?', 'Gibt es eine Gebühr?', 'Hat er gerade schon beantwortet 😉'], ['I’m from Germany.', 'Ich komme aus Deutschland.']], answer: 0 },
+        { who: 'Kassierer', t: 'Here you go. Have a nice day!', de: 'Bitte schön. Schönen Tag noch!', ask: 'Du sagst:',
+          options: [['Thank you so much. You too!', 'Vielen Dank. Ihnen auch!'], ['How is the course?', '', 'Das war vorhin 😄'], ['I’d like to change 200 euros, please.', 'Ich möchte 200 Euro wechseln, bitte.']], answer: 0,
+          fb: '„You too!“ = „Ihnen auch!“ Passt immer.' }
+      ]
+    }
+  },
+  {
+    id: 4, lang: 'en', emoji: '🍽️', title: 'Restaurant', min: 8,
+    items: [
+      { t: 'A table for two, please.', de: 'Einen Tisch für zwei, bitte.', tip: 'Zwei Finger hochhalten hilft zusätzlich.' },
+      { t: 'Could we see the menu, please?', de: 'Können wir die Speisekarte sehen?', not: 'The card, please.', tip: 'Speisekarte = „menu“. „card“ ist die Bankkarte.' },
+      { t: 'I’ll have the chicken, please.', de: 'Ich nehme das Hähnchen, bitte.', not: 'I become the chicken.', tip: '„become“ heißt „werden“. 🐔' },
+      { t: 'Still water, no ice, please.', de: 'Stilles Wasser, ohne Eis, bitte.', tip: 'Ohne Eis ist sicherer für den Magen.' },
+      { t: 'Could we have the bill, please?', de: 'Die Rechnung, bitte.', not: 'The calculation, please.', tip: 'Rechnung = „bill“.' },
+      { t: 'Keep the change.', de: 'Stimmt so.', tip: 'Trinkgeld ist in Ägypten üblich, etwa 10 %.' }
+    ],
+    dialog: {
+      scene: 'Abends im Restaurant am Hafen.',
+      steps: [
+        { who: 'Kellner', t: 'Good evening! How many people?', de: 'Guten Abend! Wie viele Personen?', ask: 'Ihr seid zu zweit:',
+          options: [['A table for two, please.', 'Einen Tisch für zwei, bitte.'], ['We are two persons.', '', 'Geht, klingt aber steif. Besser: „A table for two, please.“'], ['Keep the change.', 'Stimmt so.', 'Das kommt ganz am Ende 😉']], answer: 0 },
+        { narr: 'Ihr sitzt.', ask: 'Du willst die Speisekarte:',
+          options: [['Could we see the menu, please?', 'Können wir die Speisekarte sehen?'], ['The card, please.', '', '„card“ ist die Bankkarte. Speisekarte = „menu“.'], ['Could we have the bill, please?', 'Die Rechnung, bitte.']], answer: 0 },
+        { who: 'Kellner', t: 'Are you ready to order?', de: 'Möchten Sie bestellen?', ask: 'Du willst das Hähnchen:',
+          options: [['I’ll have the chicken, please.', 'Ich nehme das Hähnchen, bitte.'], ['I become the chicken.', '', '„become“ = werden. Du wirst also ein Hähnchen 🐔'], ['A table for two, please.', 'Einen Tisch für zwei, bitte.']], answer: 0 },
+        { who: 'Kellner', t: 'And to drink?', de: 'Und zu trinken?', ask: 'Wasser, aber sicher für den Magen:',
+          options: [['Still water, no ice, please.', 'Stilles Wasser, ohne Eis, bitte.'], ['Water with much ice!', '', 'Eis ist oft Leitungswasser. Lieber: „no ice“.'], ['Keep the change.', 'Stimmt so.']], answer: 0 },
+        { narr: 'Lecker gegessen.', ask: 'Du winkst dem Kellner:',
+          options: [['Could we have the bill, please?', 'Die Rechnung, bitte.'], ['The calculation, please.', '', '„calculation“ = Berechnung. Rechnung = „bill“.'], ['Could we see the menu, please?', 'Können wir die Speisekarte sehen?']], answer: 0 },
+        { who: 'Kellner', t: 'That’s 850 pounds.', de: 'Das macht 850 Pfund.', ask: 'Du gibst 950 und sagst:',
+          options: [['Keep the change.', 'Stimmt so.'], ['Is there a fee?', 'Gibt es eine Gebühr?'], ['I’ll have the chicken, please.', 'Ich nehme das Hähnchen, bitte.']], answer: 0,
+          fb: '„Thank you, sir!“ Der Kellner strahlt.' }
+      ]
+    }
+  },
+  {
+    id: 5, lang: 'en', emoji: '🛍️', title: 'Basar & Taxi', min: 8,
+    items: [
+      { t: 'How much is this?', de: 'Was kostet das?', not: 'How much costs this?', tip: 'Im Basar ist der erste Preis nur der Anfang.' },
+      { t: 'That’s too expensive.', de: 'Das ist zu teuer.', tip: 'Freundlich sagen. Handeln gehört dazu.' },
+      { t: 'What’s your best price?', de: 'Was ist Ihr bester Preis?', tip: 'Ruhig bleiben, lächeln, Zeit lassen.' },
+      { t: 'No, thank you.', de: 'Nein, danke.', tip: 'Klar und freundlich, dann weitergehen. Kein „maybe later“.' },
+      { t: 'Is there an ATM near here?', de: 'Gibt es hier in der Nähe einen Geldautomaten?', tip: 'ATM (ej-ti-em) = Geldautomat.' },
+      { t: 'How much to the airport?', de: 'Was kostet es zum Flughafen?', tip: 'Den Preis immer VOR der Fahrt ausmachen.' }
+    ],
+    dialog: {
+      scene: 'Im Basar (Souk) in der Altstadt.',
+      steps: [
+        { who: 'Händler', t: 'Hello, my friend! Come in, just looking!', de: 'Hallo, mein Freund! Komm rein, nur schauen!', ask: 'Du willst gerade nichts:',
+          options: [['No, thank you.', 'Nein, danke.'], ['Maybe later.', 'Vielleicht später.', 'Dann wartet er später auf dich 😄 Klar bleiben: „No, thank you.“'], ['How much is this?', 'Was kostet das?']], answer: 0,
+          fb: 'Freundlich, klar, weitergehen.' },
+        { narr: 'Am nächsten Stand gefällt dir ein Tuch.', ask: 'Du fragst:',
+          options: [['How much is this?', 'Was kostet das?'], ['How much costs this?', '', 'Holprig. Richtig: „How much is this?“'], ['How much to the airport?', 'Was kostet es zum Flughafen?']], answer: 0 },
+        { who: 'Händler', t: 'For you, special price: 900 pounds!', de: 'Für dich Spezialpreis: 900 Pfund!', ask: 'Viel zu viel:',
+          options: [['That’s too expensive.', 'Das ist zu teuer.'], ['Keep the change.', 'Stimmt so.'], ['I’m from Germany.', 'Ich komme aus Deutschland.', 'Stimmt, aber dann wird’s noch teurer 😄']], answer: 0 },
+        { who: 'Händler', t: 'OK, OK. 700!', de: 'Okay, okay. 700!', ask: 'Du lächelst und fragst:',
+          options: [['What’s your best price?', 'Was ist Ihr bester Preis?'], ['Is there a fee?', 'Gibt es eine Gebühr?'], ['No, thank you.', 'Nein, danke.', 'Geht auch, dann läuft er dir vielleicht hinterher 😉']], answer: 0 },
+        { who: 'Händler', t: '400. Last price!', de: '400. Letzter Preis!', ask: 'Deal! Aber du brauchst Bargeld:',
+          options: [['Is there an ATM near here?', 'Gibt es hier in der Nähe einen Geldautomaten?'], ['Could we have the bill, please?', 'Die Rechnung, bitte.'], ['What time is breakfast?', 'Wann gibt es Frühstück?']], answer: 0 },
+        { narr: 'Abreisetag. Du winkst ein Taxi heran.', ask: 'Vor dem Einsteigen fragst du:',
+          options: [['How much to the airport?', 'Was kostet es zum Flughafen?'], ['Airport. Go, go!', '', 'Ohne Preis einsteigen wird teuer. Erst fragen!'], ['That’s too expensive.', 'Das ist zu teuer.', 'Er hat noch gar keinen Preis gesagt 😉']], answer: 0,
+          fb: 'Preis vorher klar, entspannte Fahrt.' }
+      ]
+    }
+  },
+  {
+    id: 6, lang: 'ar', emoji: '🌞', title: 'Hallo & Tschüss', min: 5,
+    items: [
+      { t: 'Ahlan!', ar: 'أهلاً', de: 'Hallo!', ph: 'AH-lan', tip: 'Locker, passt immer.' },
+      { t: 'Salamu aleikum', ar: 'السلام عليكم', de: 'Friede sei mit dir (respektvolles Hallo)', ph: 'sa-LAA-mu a-LEI-kum', tip: 'Der klassische Gruß. Kommt immer gut an.' },
+      { t: 'Wa aleikum as-salam', ar: 'وعليكم السلام', de: 'Antwort: Und mit dir sei Friede', ph: 'wa a-LEI-kum as-sa-LAAM', tip: 'Die Antwort, wenn man dich mit „Salamu aleikum“ grüßt.' },
+      { t: 'Sabah el-cheir', ar: 'صباح الخير', de: 'Guten Morgen', ph: 'sa-BAAH el-CHEER', tip: '„ch“ wie in „Bach“. Antwort: „Sabah en-nur“.' },
+      { t: 'Ma’a salama', ar: 'مع السلامة', de: 'Tschüss / Auf Wiedersehen', ph: 'MA-a sa-LAA-ma', tip: 'Wörtlich „mit Frieden“. Passt für jeden Abschied.' }
+    ],
+    dialog: {
+      scene: 'Ankunft im Hotel am Roten Meer.',
+      steps: [
+        { who: 'Portier', t: 'Salamu aleikum!', ar: 'السلام عليكم', de: 'Friede sei mit dir!', ask: 'Du antwortest:',
+          options: [['Wa aleikum as-salam!', 'Und mit dir sei Friede!'], ['Ma’a salama!', 'Tschüss!'], ['Schukran!', 'Danke!']], answer: 0,
+          fb: 'Perfekt. Er strahlt.' },
+        { narr: 'Nächster Morgen, Frühstück.', who: 'Kellner', t: 'Sabah el-cheir!', ar: 'صباح الخير', de: 'Guten Morgen!', ask: 'Du grüßt zurück:',
+          options: [['Sabah el-cheir!', 'Guten Morgen!'], ['Ma’a salama!', 'Tschüss!'], ['La, schukran!', 'Nein, danke!']], answer: 0,
+          fb: 'Passt! Profi-Antwort wäre „Sabah en-nur“.' },
+        { narr: 'Am Pool winkt dir jemand zu.', ask: 'Du grüßt locker:',
+          options: [['Ahlan!', 'Hallo!'], ['Mafisch muschkila!', 'Kein Problem!'], ['Law samaht!', 'Entschuldigung!']], answer: 0 },
+        { narr: 'Abreise. Du gehst zum Bus.', ask: 'Du verabschiedest dich:',
+          options: [['Ma’a salama!', 'Tschüss!'], ['Ahlan!', 'Hallo!'], ['Sabah el-cheir!', 'Guten Morgen!']], answer: 0 }
+      ]
+    }
+  },
+  {
+    id: 7, lang: 'ar', emoji: '🙏', title: 'Danke & höflich', min: 5,
+    items: [
+      { t: 'Schukran', ar: 'شكراً', de: 'Danke', ph: 'SCHUK-ran', tip: 'Dein wichtigstes Wort. Oft sagen!' },
+      { t: 'Schukran gazilan', ar: 'شكراً جزيلاً', de: 'Vielen Dank', ph: 'SCHUK-ran ga-SIE-lan', tip: 'Ägypter sagen „g“. Die Handy-Stimme sagt „dsch“, das ist die Variante aus den Nachbarländern.' },
+      { t: 'Law samaht', ar: 'لو سمحت', de: 'Entschuldigung / Bitte (zum Ansprechen)', ph: 'lau sa-MAHT', tip: 'Zu einer Frau: „Law samahti“.' },
+      { t: 'La, schukran', ar: 'لا، شكراً', de: 'Nein, danke', ph: 'LAA, SCHUK-ran', tip: 'Dein Satz für Händler. Lächeln, weitergehen.' },
+      { t: 'Mafisch muschkila', ar: 'مفيش مشكلة', de: 'Kein Problem', ph: 'ma-FIESCH MUSCH-ki-la', tip: 'Hörst du ständig. Sag’s selbst, und alle grinsen. 😄' }
+    ],
+    dialog: {
+      scene: 'Im Basar. Es ist voll und laut.',
+      steps: [
+        { who: 'Händler', lang: 'en', t: 'My friend! Come, look, very cheap!', de: 'Mein Freund! Komm, schau, sehr billig!', ask: 'Du willst nichts kaufen:',
+          options: [['La, schukran!', 'Nein, danke!'], ['Schukran gazilan!', 'Vielen Dank!', 'Klingt, als hättest du schon was gekauft 😄'], ['Sabah el-cheir!', 'Guten Morgen!']], answer: 0,
+          fb: 'Freundlich, klar, weitergehen.' },
+        { narr: 'Du suchst den Ausgang und sprichst einen Mann an.', ask: 'Du beginnst mit:',
+          options: [['Law samaht …', 'Entschuldigung …'], ['Ma’a salama …', 'Tschüss …'], ['La, schukran …', 'Nein, danke …']], answer: 0 },
+        { who: 'Mann', t: 'Ala el-yemin!', ar: 'على اليمين', de: 'Da, rechts!', ask: 'Er zeigt dir den Weg. Du bedankst dich herzlich:',
+          options: [['Schukran gazilan!', 'Vielen Dank!'], ['Ahlan!', 'Hallo!'], ['La, schukran!', 'Nein, danke!', 'Er wollte dir doch nur helfen 😉']], answer: 0 },
+        { narr: 'Im Gedränge trittst du einem Verkäufer auf den Fuß. Er lächelt:', who: 'Verkäufer', t: 'Mafisch muschkila!', ar: 'مفيش مشكلة', de: 'Kein Problem!', hideDe: true, mode: 'de', ask: 'Was heißt das?',
+          options: [['Kein Problem!', ''], ['Nein, danke!', ''], ['Guten Morgen!', '']], answer: 0 }
+      ]
+    }
+  }
+];
+
+const TOTAL = LESSONS.length;
+const LANG = { en: 'Englisch', ar: 'Ägyptisch' };
+LESSONS.forEach(l => l.items.forEach(it => { it.lang = l.lang; }));
+const ALL_ITEMS = LESSONS.flatMap(l => l.items);
+
+/* ---------- Speicher ---------- */
+
+const KEY = 'aegypten-v1';
+let state = { done: {}, exam: null, sound: true };
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch (e) { /* privater Modus o. Ä.: ohne Speichern weiter */ }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignorieren */ }
+}
+
+/* ---------- Helfer ---------- */
+
+const app = document.getElementById('app');
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : String(c));
+  return n;
+}
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function render(...nodes) { app.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); }
+const doneCount = () => LESSONS.filter(l => state.done[l.id]).length;
+
+/* ---------- Vorlesen (Stimme des Handys, funktioniert offline) ---------- */
+
+const canTalk = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+if (canTalk) {
+  loadVoices();
+  try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { /* ignorieren */ }
+}
+// iPhones haben auch Spaß-Stimmen (Bubbles, Zarvox …). Die wollen wir nicht.
+const NICE = /samantha|daniel|karen|moira|tessa|serena|ava|allison|susan|kate|oliver|arthur|martha|nicky|aaron|maged|majed|tarik|laila|hoda|google|microsoft|siri/i;
+const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+function voiceFor(lang) {
+  const prefs = lang === 'en' ? ['en-us', 'en-gb', 'en'] : ['ar-eg', 'ar-sa', 'ar'];
+  for (const p of prefs) {
+    const list = voices.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(p) && !ODD.test(v.name));
+    if (list.length) return list.find(v => NICE.test(v.name)) || list.find(v => v.localService) || list[0];
+  }
+  return null;
+}
+function speak(text, lang, slow) {
+  if (!canTalk || !text) return;
+  try {
+    if (!voices.length) loadVoices();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F…]/gu, ''));
+    const v = voiceFor(lang);
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : (lang === 'en' ? 'en-US' : 'ar-SA');
+    u.rate = slow ? 0.6 : 0.92;
+    speechSynthesis.speak(u);
+  } catch (e) { /* ignorieren */ }
+}
+const sayText = (it) => (it.lang === 'ar' ? it.ar : it.t);
+function sayBtn(text, lang, label, slow) {
+  if (!canTalk || !text) return null;
+  return el('button', { class: 'say', type: 'button', 'aria-label': slow ? 'Langsam anhören' : 'Anhören',
+    onclick: (e) => { e.stopPropagation(); speak(text, lang, slow); } }, label || '🔊');
+}
+function autoSay(it) { if (state.sound) speak(sayText(it), it.lang, false); }
+
+function updateProgress(current) {
+  const c = doneCount();
+  let label;
+  if (current === 'exam') label = 'Abschluss-Check';
+  else if (current) label = `Lektion ${current.id} von ${TOTAL}`;
+  else label = c >= TOTAL ? 'Alles geschafft 🎉' : 'Dein Fortschritt';
+  document.getElementById('progress-text').textContent = label;
+  document.getElementById('progress-count').textContent = `${c}/${TOTAL} erledigt`;
+  document.getElementById('bar-fill').style.width = (c / TOTAL * 100) + '%';
+  document.getElementById('bar').setAttribute('aria-valuenow', c);
+}
+
+/* ---------- Tabs ---------- */
+
+const tabCourse = document.getElementById('tab-course');
+const tabCheat = document.getElementById('tab-cheat');
+function setTab(which) {
+  tabCourse.setAttribute('aria-selected', which === 'course');
+  tabCheat.setAttribute('aria-selected', which === 'cheat');
+}
+tabCourse.onclick = () => showHome();
+tabCheat.onclick = () => showCheat();
+
+/* ---------- Startseite ---------- */
+
+function lessonBtn(l) {
+  const done = state.done[l.id];
+  return el('button', { class: 'lesson' + (done ? ' done' : ''), onclick: () => startLesson(l) },
+    el('span', { class: 'em' }, l.emoji),
+    el('span', { class: 't' }, `${l.id}. ${l.title}`, el('small', null, `${l.items.length} Sätze · ca. ${l.min} Min.`)),
+    el('span', { class: 'st', 'aria-label': done ? 'erledigt' : 'offen' }, done ? '✅' : '▶️'));
+}
+
+function showHome() {
+  setTab('course');
+  updateProgress(null);
+  const exam = el('button', { class: 'lesson' + (state.exam ? ' done' : ''), onclick: startExam },
+    el('span', { class: 'em' }, '🏁'),
+    el('span', { class: 't' }, 'Abschluss-Check',
+      el('small', null, state.exam ? `Geschafft · ${state.exam.first} von ${state.exam.total} auf Anhieb` : '20 gemischte Fragen aus allem')),
+    el('span', { class: 'st' }, state.exam ? '🏆' : '▶️'));
+  render(
+    el('p', { class: 'intro' }, 'Jede Lektion: Lernen → Üben → Dialog. Sag jeden Satz laut, so wird’s flüssig.'),
+    el('div', { class: 'section-h' }, '🇬🇧 Englisch'),
+    el('div', { class: 'lesson-list' }, LESSONS.filter(l => l.lang === 'en').map(lessonBtn)),
+    el('div', { class: 'section-h' }, '🇪🇬 Ägyptisch · nur die Basics'),
+    el('div', { class: 'lesson-list' }, LESSONS.filter(l => l.lang === 'ar').map(lessonBtn)),
+    el('div', { class: 'section-h' }, 'Zum Schluss'),
+    el('div', { class: 'lesson-list' }, exam)
+  );
+}
+
+/* ---------- Lektion ---------- */
+
+function lessonFrame(l, step, body) {
+  const names = ['Lernen', 'Üben', 'Dialog'];
+  return [
+    el('div', { class: 'lesson-head' },
+      el('button', { class: 'back', onclick: showHome }, '← Kurs'),
+      el('h2', null, `${l.emoji} ${l.title}`)),
+    el('div', { class: 'steps' }, names.map((n, i) =>
+      el('span', { class: i === step ? 'on' : i < step ? 'past' : '' }, `${i + 1} ${n}`))),
+    ...body
+  ];
+}
+
+function startLesson(l) {
+  setTab('course');
+  updateProgress(l);
+  learn(l, 0);
+}
+
+function learn(l, i) {
+  const it = l.items[i];
+  let flipped = false;
+  const card = el('div', { class: 'card', role: 'button', tabindex: '0', 'aria-label': 'Karte umdrehen' });
+  const next = el('button', { class: 'btn', disabled: true }, i < l.items.length - 1 ? 'Nächste Karte' : 'Weiter zum Üben');
+  function draw() {
+    card.replaceChildren(...[
+      el('div', { class: 'de' }, it.de),
+      flipped
+        ? [
+            el('div', { class: 'tg' }, it.t),
+            it.ar ? el('div', { class: 'ar', lang: 'ar', dir: 'rtl' }, it.ar) : null,
+            it.ph ? el('div', { class: 'ph' }, '🗣 ' + it.ph) : null,
+            canTalk ? el('div', { class: 'say-row' }, sayBtn(sayText(it), it.lang, '🔊 Anhören'), sayBtn(sayText(it), it.lang, '🐢 Langsam', true)) : null,
+            it.not ? el('div', { class: 'not' }, '❌ Nicht: „' + it.not + '“') : null,
+            el('div', { class: 'tip' }, '💡 ' + it.tip)
+          ]
+        : el('div', { class: 'hint' }, `Sag es laut auf ${LANG[it.lang]}. Dann antippen.`)
+    ].flat().filter(Boolean));
+  }
+  function flip() {
+    flipped = !flipped;
+    next.disabled = false;
+    draw();
+    if (flipped) autoSay(it);
+  }
+  card.onclick = flip;
+  card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+  next.onclick = () => (i < l.items.length - 1 ? learn(l, i + 1) : practice(l));
+  draw();
+  render(...lessonFrame(l, 0, [
+    card,
+    el('p', { class: 'counter' }, `Karte ${i + 1} von ${l.items.length}`),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn secondary', disabled: i === 0, onclick: () => learn(l, i - 1) }, '← Zurück'),
+      next)
+  ]));
+}
+
+// Fragenliste: jeder Satz in beide Richtungen (Prüfung: eine zufällige Richtung)
+function buildQuestions(items, oneDirection) {
+  const qs = [];
+  for (const it of items) {
+    if (oneDirection) qs.push({ it, from: Math.random() < 0.5 ? 'de' : 't' });
+    else qs.push({ it, from: 'de' }, { it, from: 't' });
+  }
+  return shuffle(qs);
+}
+
+// Antwortmöglichkeiten immer aus derselben Sprache
+function optionsFor(q, pool) {
+  const key = q.from === 'de' ? 't' : 'de';
+  const same = (x) => x.lang === q.it.lang && x !== q.it && x[key] !== q.it[key];
+  let others = pool.filter(same);
+  if (new Set(others.map(x => x[key])).size < 3) others = ALL_ITEMS.filter(same);
+  const seen = new Set([q.it[key]]);
+  const picks = [];
+  for (const o of shuffle(others)) {
+    if (!seen.has(o[key])) { seen.add(o[key]); picks.push(o); }
+    if (picks.length === 3) break;
+  }
+  return shuffle([q.it, ...picks]);
+}
+
+// Gemeinsamer Quiz-Ablauf: falsche Antworten kommen ans Ende der Schlange zurück.
+function quiz({ questions, pool, frame, onDone }) {
+  const queue = questions.slice();
+  const missed = new Set();
+  const total = questions.length;
+  let first = 0;
+  function ask() {
+    if (!queue.length) return onDone({ first, total });
+    const q = queue.shift();
+    const it = q.it;
+    const key = q.from === 'de' ? 't' : 'de';
+    const opts = optionsFor(q, pool);
+    const fb = el('div');
+    const nextBtn = el('button', { class: 'btn', style: 'display:none' }, 'Weiter');
+    nextBtn.onclick = ask;
+    const btns = opts.map(o => el('button', { class: 'opt' }, o[key]));
+    btns.forEach((b, idx) => b.onclick = () => {
+      const ok = opts[idx] === it;
+      btns.forEach(x => x.disabled = true);
+      btns[opts.indexOf(it)].classList.add('right');
+      if (ok) {
+        if (!missed.has(q)) first++;
+        fb.replaceChildren(el('div', { class: 'feedback ok' }, '✓ Richtig! ', el('b', null, it.t),
+          it.ph ? ' · 🗣 ' + it.ph : '', sayBtn(sayText(it), it.lang)));
+      } else {
+        b.classList.add('wrong', 'shake');
+        missed.add(q);
+        queue.push(q);
+        fb.replaceChildren(el('div', { class: 'feedback bad' }, '✗ Richtig ist: ', el('b', null, it[key]),
+          key === 'de' ? [' = ', el('b', null, it.t)] : null, sayBtn(sayText(it), it.lang),
+          it.ph ? [el('br'), '🗣 ' + it.ph] : null,
+          el('br'), '💡 ' + it.tip,
+          el('br'), el('small', null, 'Diese Frage kommt gleich noch einmal.')));
+      }
+      autoSay(it);
+      nextBtn.style.display = '';
+      nextBtn.focus({ preventScroll: true });
+    });
+    render(...frame([
+      el('div', { class: 'q' },
+        el('div', { class: 'ask' }, q.from === 'de' ? `Wie sagt man auf ${LANG[it.lang]}?` : 'Was bedeutet das?'),
+        el('div', { class: 'term' }, q.from === 'de' ? it.de : it.t),
+        q.from === 't' && it.ar ? el('div', { class: 'ar', lang: 'ar', dir: 'rtl' }, it.ar) : null),
+      el('div', { class: 'opts' }, btns),
+      fb, nextBtn,
+      el('p', { class: 'counter' }, `Noch ${queue.length + 1} ${queue.length ? 'Fragen' : 'Frage'} · falsche kommen wieder`)
+    ]));
+  }
+  ask();
+}
+
+function practice(l) {
+  quiz({
+    questions: buildQuestions(l.items, false),
+    pool: l.items,
+    frame: (body) => lessonFrame(l, 1, body),
+    onDone: () => {
+      render(...lessonFrame(l, 1, [
+        el('div', { class: 'done-box' }, el('div', { class: 'big' }, '💪'),
+          el('h2', null, 'Alles sitzt!'),
+          el('p', { class: 'muted' }, 'Jetzt im Mini-Dialog anwenden.')),
+        el('button', { class: 'btn', onclick: () => dialog(l, 0, []) }, 'Zum Mini-Dialog')
+      ]));
+    }
+  });
+}
+
+function dialog(l, i, log) {
+  const steps = l.dialog.steps;
+  if (i >= steps.length) return finishLesson(l);
+  const s = steps[i];
+  const chat = el('div', { class: 'chat' }, log.map(x => x.cloneNode(true)));
+  const added = [];
+  if (s.narr) added.push(el('div', { class: 'narr' }, s.narr));
+  if (s.t) {
+    const lineLang = s.lang || l.lang;
+    const say = s.ar ? sayBtn(s.ar, 'ar') : lineLang === 'en' ? sayBtn(s.t, 'en') : null;
+    added.push(el('div', { class: 'bubble them' }, el('span', { class: 'who' }, s.who), s.t, say,
+      s.hideDe || s.mode === 'de' ? null : el('small', null, s.de)));
+  }
+  chat.append(...added);
+
+  const opts = shuffle(s.options.map((o, idx) => ({ o, ok: idx === s.answer })));
+  const fb = el('div');
+  const nextBtn = el('button', { class: 'btn', style: 'display:none' }, i < steps.length - 1 ? 'Weiter' : 'Lektion abschließen');
+  const btns = opts.map(({ o }) => el('button', { class: 'opt' }, o[0]));
+  btns.forEach((b, idx) => b.onclick = () => {
+    if (opts[idx].ok) {
+      btns.forEach(x => x.disabled = true);
+      b.classList.add('right');
+      const right = s.options[s.answer];
+      if (s.mode !== 'de' && right[1]) b.append(el('small', null, right[1]));
+      fb.replaceChildren(el('div', { class: 'feedback ok' }, '✓ ' + (s.fb || 'Genau!'),
+        s.hideDe ? [el('br'), el('small', null, `„${s.t}“ = ${s.de}`)] : null));
+      if (s.mode !== 'de' && l.lang === 'en' && state.sound) speak(right[0], 'en', false);
+      const newLog = log.concat(added);
+      if (s.t && s.hideDe) added[added.length - 1].append(el('small', null, s.de));
+      if (s.mode !== 'de') newLog.push(el('div', { class: 'bubble me' }, right[0], right[1] ? el('small', null, right[1]) : null));
+      nextBtn.onclick = () => dialog(l, i + 1, newLog);
+      nextBtn.style.display = '';
+      nextBtn.focus({ preventScroll: true });
+    } else {
+      b.disabled = true;
+      b.classList.add('wrong', 'shake');
+      const [wt, wd, note] = opts[idx].o;
+      fb.replaceChildren(el('div', { class: 'feedback bad' }, '✗ ',
+        note || ('Passt nicht' + (wd ? ` („${wt}“ heißt „${wd}“).` : '.')), ' Versuch es noch einmal.'));
+    }
+  });
+
+  render(...lessonFrame(l, 2, [
+    el('div', { class: 'scene' }, '🎬 ' + l.dialog.scene),
+    chat,
+    el('div', { class: 'q', style: 'margin-top:12px' }, el('div', { class: 'ask' }, s.ask)),
+    el('div', { class: 'opts' }, btns),
+    fb, nextBtn,
+    el('p', { class: 'counter' }, `Szene ${i + 1} von ${steps.length}`)
+  ]));
+  requestAnimationFrame(() => { const last = chat.lastElementChild; if (last) last.scrollIntoView({ block: 'center' }); });
+}
+
+function finishLesson(l) {
+  state.done[l.id] = true;
+  save();
+  updateProgress(null);
+  const nextL = LESSONS.find(x => x.id === l.id + 1);
+  const msg = nextL
+    ? (nextL.lang !== l.lang ? 'Englisch sitzt! Jetzt noch ein paar Worte Ägyptisch.' : `Weiter geht’s mit Lektion ${nextL.id}.`)
+    : 'Alle Lektionen erledigt. Jetzt der Abschluss-Check!';
+  render(
+    el('div', { class: 'done-box' },
+      el('div', { class: 'big' }, '🎉'),
+      el('h2', null, `Lektion ${l.id} geschafft!`),
+      el('p', { class: 'muted' }, msg)),
+    nextL ? el('button', { class: 'btn', onclick: () => startLesson(nextL) }, `Weiter mit Lektion ${nextL.id}`)
+      : el('button', { class: 'btn', onclick: startExam }, 'Zum Abschluss-Check'),
+    el('button', { class: 'btn secondary', onclick: showHome }, 'Zur Übersicht')
+  );
+}
+
+/* ---------- Abschluss-Check ---------- */
+
+function startExam() {
+  setTab('course');
+  updateProgress('exam');
+  const items = shuffle(ALL_ITEMS).slice(0, 20);
+  const frame = (body) => [
+    el('div', { class: 'lesson-head' },
+      el('button', { class: 'back', onclick: showHome }, '← Kurs'),
+      el('h2', null, '🏁 Abschluss-Check')),
+    ...body
+  ];
+  quiz({
+    questions: buildQuestions(items, true),
+    pool: ALL_ITEMS,
+    frame,
+    onDone: ({ first, total }) => {
+      state.exam = { first, total };
+      save();
+      updateProgress(null);
+      render(
+        el('div', { class: 'done-box' }, el('div', { class: 'big' }, '🏆'),
+          el('h2', null, 'Check bestanden!'),
+          el('p', null, `${first} von ${total} auf Anhieb richtig.`),
+          el('p', { class: 'muted' }, 'Du bist bereit für Ägypten. Rihla sa’ida! (Gute Reise!)')),
+        el('button', { class: 'btn', onclick: showCheat }, 'Zum Spickzettel'),
+        el('button', { class: 'btn secondary', onclick: showHome }, 'Zur Übersicht')
+      );
+    }
+  });
+}
+
+/* ---------- Spickzettel ---------- */
+
+function showBig(it) {
+  const close = () => { view.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const view = el('div', { class: 'big-view', role: 'dialog', 'aria-modal': 'true', 'aria-label': it.de, onclick: close },
+    el('div', { class: 'bt' }, it.t),
+    it.ar ? el('div', { class: 'ba', lang: 'ar', dir: 'rtl' }, it.ar) : null,
+    el('div', { class: 'bd' }, it.de),
+    sayBtn(sayText(it), it.lang, '🔊 Vorlesen'),
+    el('div', { class: 'bh' }, 'Antippen zum Schließen'));
+  document.addEventListener('keydown', onKey);
+  document.body.append(view);
+}
+
+function phrase(it) {
+  const p = el('div', { class: 'phrase', role: 'button', tabindex: '0', onclick: () => showBig(it) },
+    el('div', { class: 'r1' }, el('div', { class: 'l' }, it.t), sayBtn(sayText(it), it.lang)),
+    it.ar ? el('div', { class: 'a', lang: 'ar', dir: 'rtl' }, it.ar) : null,
+    it.ph ? el('div', { class: 'p' }, '🗣 ' + it.ph) : null,
+    el('div', { class: 'd' }, it.de),
+    it.not ? el('div', { class: 'n' }, '❌ Nicht: „' + it.not + '“') : null);
+  p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showBig(it); } };
+  return p;
+}
+
+function showCheat() {
+  setTab('cheat');
+  updateProgress(null);
+  const parts = [
+    el('div', { class: 'rules' },
+      el('p', null, '🇬🇧 Zauberformel: ', el('b', null, 'Could you …, please?'), ' und ', el('b', null, 'Could I …, please?'),
+        ' Klingt immer höflich und passt fast überall.'),
+      el('p', null, '🇪🇬 ', el('b', null, 'Ahlan'), ' + ', el('b', null, 'Schukran'), ' + ', el('b', null, 'La, schukran'),
+        ' bringt dich durch den Urlaub. GROSS = betonte Silbe, „ch“ wie in „Bach“.'),
+      el('p', null, '👉 Satz antippen = groß anzeigen, z. B. für Rezeption oder Taxifahrer.'))
+  ];
+  for (const l of LESSONS) {
+    parts.push(el('h2', null, `${l.lang === 'en' ? '🇬🇧' : '🇪🇬'} ${l.emoji} ${l.title}`), ...l.items.map(phrase));
+  }
+  render(el('div', { class: 'cheat' }, parts));
+}
+
+/* ---------- Ton & Zurücksetzen ---------- */
+
+const soundBtn = document.getElementById('sound');
+function drawSound() { soundBtn.textContent = `🔊 Automatisch vorlesen: ${state.sound ? 'an' : 'aus'}`; }
+if (canTalk) {
+  drawSound();
+  soundBtn.onclick = () => { state.sound = !state.sound; save(); drawSound(); if (!state.sound) speechSynthesis.cancel(); };
+} else {
+  soundBtn.nextElementSibling.remove();
+  soundBtn.remove();
+}
+
+// Zweimal tippen statt confirm(): funktioniert überall
+const resetBtn = document.getElementById('reset');
+let armed = null;
+resetBtn.onclick = () => {
+  if (!armed) {
+    resetBtn.textContent = 'Wirklich alles löschen? Nochmal tippen.';
+    armed = setTimeout(() => { armed = null; resetBtn.textContent = 'Fortschritt zurücksetzen'; }, 4000);
+    return;
+  }
+  clearTimeout(armed);
+  armed = null;
+  resetBtn.textContent = 'Fortschritt zurücksetzen';
+  state = { done: {}, exam: null, sound: state.sound };
+  save();
+  showHome();
+};
+
+/* ---------- Offline / Service Worker ---------- */
+
+const statusEl = document.getElementById('offline-status');
+async function checkOffline() {
+  try {
+    if (!('caches' in window)) return false;
+    const keys = await caches.keys();
+    for (const k of keys) {
+      if (!k.startsWith('aegypten-')) continue;
+      const c = await caches.open(k);
+      if (await c.match('./index.html')) {
+        statusEl.replaceChildren(el('span', { class: 'ok' }, '✓ Offline verfügbar'));
+        return true;
+      }
+    }
+  } catch (e) { /* ignorieren */ }
+  return false;
+}
+function noOffline() { statusEl.textContent = 'Offline-Modus hier nicht verfügbar.'; }
+try {
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(async () => {
+      await navigator.serviceWorker.ready;
+      for (let n = 0; n < 20 && !(await checkOffline()); n++) await new Promise(r => setTimeout(r, 500));
+    }).catch(noOffline);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      checkOffline();
+      if (!hadController || document.querySelector('.update')) return;
+      document.body.append(el('button', { class: 'update', onclick: () => location.reload() },
+        '✨ Neue Version geladen. Tippe zum Aktualisieren.'));
+    });
+  } else {
+    noOffline();
+  }
+} catch (e) { noOffline(); }
+
+showHome();
+</script>
+</body>
+</html>
